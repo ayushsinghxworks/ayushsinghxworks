@@ -23,6 +23,16 @@ with sync_playwright() as pw:
  if(i===7)$('bat').style.left='48%';
  let btn=$('panel').querySelector('button:not(.panelHead button)');btn.click();check('stamp '+i,stamps.includes(i));
  }}
+ check('cover',landTypes.length===1024*1024&&new Set(landTypes).size>=5);
+ check('original textures',materials[0].complete&&materials[1].complete&&new Set(stock.values()).size===16);
+ check('services',services.length===22&&extraPlaces.length===33);
+ visit(3);keys.add('w');for(let j=0;j<182;j++)move(.05);keys.clear();
+ check('walk to the train',stationFrame(foot).z<-28);
+ check('train collision',blocked(stationPos(0,-42).x,stationPos(0,-42).z,.32));
+ citymap();filterPlaces('जं');check('Hindi search',!$('places').querySelectorAll('button.list')[3].hidden);filterPlaces('bank');
+ check('bank search',$('places').querySelectorAll('button.list:not([hidden])').length===2);
+ filterPlaces('not-a-place');check('empty search',!$('noneFound').hidden);filterPlaces('');closePanel();
+ for(let s of extraPlaces){focusSpot=s;travel();check(s.name,dist(foot,s)<36&&!blocked(foot.x,foot.z,.27))}
  check('trail complete',stamps.length===8);trail();check('reset',!!$('panel').innerText.includes('Start again'));
  citymap();$('places').querySelector('button.list:last-child').click();check('extra map point',focusSpot===extraPlaces.at(-1));selectSpot(1);travel();check('travel',active.i===1);
  tune();change('light',1);check('light',cfg.light===1);change('crowd',2);check('crowd',actors.length>10);

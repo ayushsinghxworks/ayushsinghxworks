@@ -18,6 +18,22 @@ I compared the [central streets at zoom 16](https://www.openstreetmap.org/#map=1
 
 The dividers follow the midpoint between pairs of mapped carriageways. Their precise openings, paint, plants and reflectors are artistic choices. The traffic island, Hindi posters and three-auto stand are also illustrative. The map checks establish approximate geography and cannot verify today's street furniture or shop façades.
 
+## Satellite and architectural references
+
+The visual review used [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) as a reference only. The [station forecourt](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/55752/95960) and [railway platforms](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/55751/95960) run along a northeast–southwest axis. The image shows blue roof strips and a footbridge across the railway. The [bus stand](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/17/55752/95962) has an open yard and nearby playing fields. Other visual checks included Azamgarh Morh, Bhiti, Ghazipur Tiraha and outlying farmland. No satellite photographs or imagery tiles are distributed with the game. The direct Google Maps view was unavailable during this review.
+
+The [Mau Junction photograph](https://en.wikipedia.org/wiki/File:Mau_Junction_Railway_Station.jpg) informed the cream façade, red trim, ribbed towers, split rooftop signage, forecourt railings and projecting entrance canopy. The [Mau bus station photograph](https://commons.wikimedia.org/wiki/File:Mau_Bus_station.jpg) informed the cream station block, upper glazing and open passenger area. Photos are reference material only. The platforms, footbridge, parked train, shops and interiors are simplified artistic reconstructions. The player can pass through the booking hall to the platform. The footbridge is scenery.
+
+The in-game map and soil use [ESA WorldCover 2021 v200](https://doi.org/10.5281/zenodo.7254221), a 10 m satellite-derived land classification. The classification informs the balance between shop rows, tree cover, open fields and water. It cannot identify a shop, its owner or its current condition. The street generator uses the distribution of Microsoft building estimates and named roads to add storefronts. Sixteen original retail textures depict regional shop types. They repeat across the city. [services.js](services.js) contains the IDs and local coordinates for 22 OSM service locations. Four correspond to existing pins. The map uses approximate entrances and the structures have been shifted away from the carriageways. [surfaces.js](surfaces.js) handles the land classes and original façade textures.
+
+To regenerate the classification layer, download [the N24E081 GeoTIFF](https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/ESA_WorldCover_10m_2021_v200_N24E081_Map.tif) as cover.tif. Keep the palette intact and run the following with GDAL.
+
+```
+gdal_translate -projwin 83.515 25.98 83.62 25.895 -outsize 1024 1024 -r mode -of PNG cover.tif assets/land.png
+```
+
+[Attribution and reuse terms](assets/WorldCover.txt) cover the cropped and recoloured layer. The original images in bazaar.webp and shops.webp were generated for the game. Business names on illustrated local shops are fictional.
+
 ## Scope and limitations
 
 The rectangle spans approximately 10.5 km east–west by 9.4 km north–south, about 99 km². It covers the urban core and surroundings, not the whole administrative district. About 370.4 km of road and path centre lines are included, counting separated carriageways individually. The data includes 1,328 clipped road polylines, 41 rail polylines and 11 river polylines. The 51,246 building candidates are satellite-derived estimates represented by oriented rectangles. The renderer simplifies, omits or replaces some of them to make space for streets, landmarks and market scenes.

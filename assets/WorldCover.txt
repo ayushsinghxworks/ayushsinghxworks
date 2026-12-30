@@ -1,0 +1,6 @@
+Land cover © ESA WorldCover project 2021 / Contains modified Copernicus
+Sentinel data (2021) processed by ESA WorldCover consortium.
+ESA WorldCover 10 m 2021 v200. https://doi.org/10.5281/zenodo.7254221
+Licensed under CC BY 4.0. https://creativecommons.org/licenses/by/4.0/
+The game uses a cropped and resampled land classification raster covering
+Mau. The renderer assigns its own colours for the world and in-game map.

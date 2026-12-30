@@ -8,9 +8,23 @@ Walk through Sabji Mandi, drive a bus along Sahadatpura Road, visit Mau Junction
 
 1. Save `index.html` and open it in a recent WebGL browser. The game includes the map, music, fonts and renderer. No database, login or API key is needed.
 2. Tap **City trail** for eight stamps, a timed market delivery, or a five-round game of **Where in Mau?**. For the delivery, collect a basket at Sabji Mandi and take it north to the bus stand. Step out to hand it over. Fast travel ends the run.
-3. Open the **map** for 18 stops and 15 additional places or roads. Zoom in to see the additional labels. Tap anywhere to set a pin and choose directions or quick travel. The arrow points directly towards the destination. It does not calculate a road route.
+3. Open the **map** for 51 destinations. Search for a neighbourhood, school, station, bank or hospital. The search also recognises Hindi text from in-game signs. Zoom in to see the additional labels. Tap anywhere to set a pin and choose directions or quick travel. The arrow points directly towards the destination. It does not calculate a road route.
 4. Use **Customize** to change between a cab, hatchback, SUV, auto-rickshaw, bus or motorbike. Adjust paint, clothing, day, dusk or night lighting, starting camera, steering sensitivity, crowds, graphics, a shop sign and poster artwork. Try Light graphics on older devices.
 5. Open **Bus radio** to play two original instrumentals, toggle street sounds or import songs you have permission to play. Personal audio and images stay in the current browser session. Settings, stamps and best times use local browser storage when available.
+
+## Across the city
+
+![Shopfronts along Sahadatpura Road](market.jpg)
+
+Use the map to visit **Rampur–Chakiya Road** and **Bhiti Chauraha**. Look for the different wares behind each counter, overhead wires, water tanks, balcony railings and street posters. The shopfronts are illustrative. The game uses 2021 satellite land classification, mapped roads and estimated building footprints. See the [research notes](RESEARCH.md) for the data sources and their limitations.
+
+![Rampur–Chakiya Road](rampur.jpg)
+
+![Bhiti Chauraha](bhiti.jpg)
+
+At **Mau Junction**, collect a platform ticket, walk straight through the hall between the ticket windows, and continue towards the blue coach on the platform.
+
+![Station approach](junction.jpg)
 
 ## Driving through Mau
 
@@ -48,4 +62,4 @@ For static hosting, only `index.html` is required. On Vercel, import the **mau-e
 
 ## Credits
 
-Geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Building estimates from [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), CDLA Permissive 2.0. Three.js r160 is MIT licensed. The fonts are DM Sans and Noto Sans Devanagari, both under the SIL Open Font License. Licence texts are in `assets` and embedded in the game. Original audio generated with OpenAI Sound.
+Geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Building estimates from [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), CDLA Permissive 2.0. Three.js r160 is MIT licensed. The fonts are DM Sans and Noto Sans Devanagari, both under the SIL Open Font License. Licence texts are in `assets` and embedded in the game. Land cover © ESA WorldCover project 2021, with modified Copernicus Sentinel data. [Licence and attribution](assets/WorldCover.txt). Original retail and façade textures generated with OpenAI ImageGen. Original audio generated with OpenAI Sound.

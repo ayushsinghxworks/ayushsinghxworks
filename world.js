@@ -99,44 +99,18 @@ function lighting() {
   skyLight.groundColor.set(ground);
   sun.intensity = i;
   skyLight.intensity = j;
-  scene.fog.density = [0.014, 0.009, 0.007][cfg.quality];
+  nightLight.value = [0, 0.53, 1][cfg.light];
+  sky.material.uniforms.sunset.value = nightLight.value;
+  scene.fog.density = [0.012, 0.0074, 0.006][cfg.quality];
 }
 const atlas = document.createElement('canvas');
-atlas.width = 2048;
+atlas.width = 4096;
 atlas.height = 3072;
 const tex = new T.CanvasTexture(atlas);
 tex.colorSpace = T.SRGBColorSpace;
 tex.anisotropy = 2;
 const mat = new T.MeshLambertMaterial({ vertexColors: true, map: tex, side: T.DoubleSide });
 const paving = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
-function pave() {
-  let c = document.createElement('canvas');
-  c.width = c.height = 256;
-  let a = c.getContext('2d');
-  a.fillStyle = '#f8f8f8';
-  a.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 15500; i++) {
-    a.fillStyle = rand() < 0.46 ? '#ffffff' : '#56565632';
-    let w = rand() * 1.9;
-    a.fillRect(rand() * 256, rand() * 256, w, w);
-  }
-  for (let j = 0; j < 10; j++) {
-    a.strokeStyle = '#60606011';
-    a.beginPath();
-    let x = rand() * 256,
-      y = rand() * 256;
-    a.moveTo(x, y);
-    for (let k = 0; k < 5; k++) {
-      x += rand() * 13 - 3;
-      y += rand() * 16 - 8;
-      a.lineTo(x, y);
-    }
-    a.stroke();
-  }
-  const tex = new T.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = T.RepeatWrapping;
-  paving.map = tex;
-}
 function paveMesh() {
   let mesh = finish(paving),
     g = mesh.geometry,
@@ -145,37 +119,6 @@ function paveMesh() {
   for (let j = 0; j < p.count; j++) uv.setXY(j, p.getX(j) * 0.21, p.getZ(j) * 0.21);
   mesh.receiveShadow = true;
   return mesh;
-}
-function skyDetails() {
-  let clouds = new T.Group();
-  start();
-  seed = 773;
-  for (let i = 0; i < 18; i++) {
-    let a = (TAU * i) / 18,
-      h = 35 + rand() * 55;
-    for (let j = 0; j < 7; j++)
-      ball(
-        sin(a) * 193 + (j - 3) * 6,
-        h + rand() * 5,
-        cos(a) * 193 + rand() * 8,
-        13 + rand() * 12,
-        2 + rand() * 10,
-        14,
-        0xfff8ee,
-      );
-  }
-  let g = finish(
-    new T.MeshBasicMaterial({
-      color: 0xfff9ee,
-      fog: false,
-      transparent: true,
-      opacity: 0.33,
-      depthWrite: false,
-      side: T.FrontSide,
-    }),
-  );
-  clouds.add(g);
-  sky.add(clouds);
 }
 const colorCache = new Map();
 function rgb(c) {
@@ -233,7 +176,11 @@ function drawAtlas() {
   signs[23][0] = cfg.plate || 'UP 54 AT 1926';
   signs.forEach(([h, e, b, f], i) => {
     c.save();
-    c.translate((i % 4) * 512, floor(i / 4) * 192);
+    if (i < 40) c.translate((i % 4) * 512, floor(i / 4) * 192);
+    else {
+      const [x, y] = atlasRegions.get(i);
+      c.translate(x - 3, y - 3);
+    }
     c.fillStyle = b;
     c.fillRect(0, 0, 512, 192);
     c.fillStyle = c.strokeStyle = f;
@@ -246,6 +193,7 @@ function drawAtlas() {
     c.fillText(e, 256, 157, 449);
     c.restore();
   });
+  paintMaterials(c);
   posters(c);
   if (customPoster) c.drawImage(customPoster, 0, 2304, 256, 352);
   tex.needsUpdate = true;
@@ -293,15 +241,16 @@ function shape(geo, x, y, z, w, h, d, col, ang = 0, tag = -1) {
     p.push(cx + dx * C - dz * S, y + a[i + 1] * h, cz + dx * S + dz * C);
     n.push(b[i] * C - b[i + 2] * S, b[i + 1], b[i] * S + b[i + 2] * C);
     c.push(cl.r, cl.g, cl.b);
-    if (tag < 0) u.push(0.85, 0.302);
+    if (tag < 0) u.push(0.445, 0.302);
+    else if (atlasRegions.has(tag)) panelUV(u, tag, a[i], a[i + 1]);
     else if (tag >= 100)
       u.push(
-        (((tag - 100) % 8) * 256 + 128 + a[i] * 248) / 2048,
+        (((tag - 100) % 8) * 256 + 128 + a[i] * 248) / 4096,
         1 - (2304 + 352 * floor((tag - 100) / 8) + 176 - a[i + 1] * 345) / 3072,
       );
     else
       u.push(
-        ((tag % 4) * 512 + 256 + a[i] * 506) / 2048,
+        ((tag % 4) * 512 + 256 + a[i] * 506) / 4096,
         1 - (floor(tag / 4) * 192 + 96 - a[i + 1] * 185) / 3072,
       );
   }
@@ -337,7 +286,7 @@ function tri(a, b, c, color) {
     batch.p.push(...p);
     batch.n.push(v.x, v.y, v.z);
     batch.c.push(q.r, q.g, q.b);
-    batch.u.push(0.85, 0.302);
+    batch.u.push(0.445, 0.302);
   }
 }
 function drop(g) {
@@ -350,7 +299,14 @@ const spots = [
   ['Azamgarh Morh', 0, 0, 11, 'Look for the green Sabji Mandi sign on the west side of the junction.'],
   ['Sabji Mandi', -11, -20, 9, 'Choose a basket of fresh produce.', 'Pick fruit'],
   ['Mau Bus Stand', 87, -469, 10, 'Pick a destination board and take the wheel of a local bus.', 'Board bus'],
-  ['Mau Junction', -336, -635, 8, 'Visit the station sign and collect a platform ticket.', 'Get ticket'],
+  [
+    'Mau Junction',
+    -336,
+    -635,
+    8,
+    'Collect a ticket under the cream towers, then walk straight through the booking hall to the train.',
+    'Get ticket',
+  ],
   ['Ghazipur Tiraha', -151, 1007, 12, 'Take a break at the tea cart near the roundabout.', 'Order chai'],
   ['Swadeshi Cotton Mill', 48, 568, 18, 'Choose a textile pattern colour for your outfit.', 'Choose fabric'],
   ['Sangeet Palace', 742, -398, 16, 'Choose the next poster to go up at the cinema.', 'Pick poster'],

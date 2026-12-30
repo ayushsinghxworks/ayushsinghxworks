@@ -9,23 +9,6 @@ const walls = [
   shutter = 0x647883;
 const paint = [0xc74e3a, 0x169484, 0xffad29, 0x3971a8, 0xf8e6aa, 0x942749],
   leaf = [0x528948, 0x6b9d42, 0x398061, 0x337356, 0x88ad43];
-function tree(x, z, k = 1) {
-  let h = k * (3.4 + rand() * 2);
-  post(x, h * 0.5, z, 0.19 * k, h, wood);
-  for (let i = 0; i < 6; i++) {
-    let a = i * 2.4,
-      r = i === 0 ? 0 : k * (1.3 + rand() * 0.6);
-    ball(
-      x + cos(a) * r,
-      h + (i === 0 ? 1.6 : 0.65 * rand()) * k,
-      z + sin(a) * r,
-      k * (1.6 + rand()),
-      k * (1.6 + rand()),
-      k * 2.2,
-      pick(leaf),
-    );
-  }
-}
 function pole(x, z) {
   box(x, 3.55, z, 0.2, 7.1, 0.22, 0x786d60);
   box(x, 6.7, z, 1.4, 0.13, 0.14, iron);
@@ -80,87 +63,6 @@ function stand(x, z, a, id = 0) {
     post(-0.65, 1.86, 0, 0.35, 0.1, iron);
     for (let i = 0; i < 5; i++) post(0.13 + 0.22 * i, 1.25, 0.3, 0.078, 0.19, trim);
   }
-}
-function shop(w, d, num, id, detail = 1) {
-  const h = num * 3.25,
-    c = pick(walls),
-    ac = pick(paint),
-    f = d / 2,
-    g = 0x344653;
-  box(0, h / 2, 0, w, h, d, c);
-  box(0, h + 0.18, 0, w + 0.28, 0.36, d + 0.3, trim);
-  if (!detail) return;
-  box(0, h + 0.53, f - 0.12, w, 0.62, 0.25, c);
-  box(0, 0.19, f + 0.54, w + 0.05, 0.38, 1.1, 0xb6a28c);
-  if (rand() < 0.53) {
-    post(-w * 0.18, h + 1.05, 0, 0.9, 1.52, 0x394752);
-    post(-w * 0.18, h + 1.86, 0, 0.72, 0.16, 0x263b43);
-  }
-  let n = max(1, min(5, floor(w / 2.9)));
-  for (let j = 1; j < num; j++) {
-    let level = j * 3.25;
-    box(0, level + 0.1, f + 0.26, w + 0.12, 0.23, 0.89, trim);
-    for (let l = 0; l < n; l++) {
-      let x = w * ((l + 0.5) / n - 0.5),
-        s = min(1.85, (w / n) * 0.65);
-      box(x, level + 1.58, f + 0.07, s + 0.2, 1.99, 0.16, trim);
-      box(x, level + 1.58, f + 0.17, s, 1.79, 0.09, glass);
-      box(x, level + 1.58, f + 0.23, 0.08, 1.8, 0.05, 0xd9c9ae);
-      if (detail === 2) {
-        box(x, level + 2.64, f + 0.38, s + 0.45, 0.12, 0.97, ac);
-        box(x, level + 1.6, f + 0.24, s, 0.06, 0.07, 0xbddad6);
-      }
-    }
-    if (detail === 2) {
-      box(0, level + 0.31, f + 0.64, w, 0.19, 1.4, trim);
-      box(0, level + 1.32, f + 1.21, w, 0.086, 0.08, iron);
-      box(0, level + 0.78, f + 1.21, w, 0.055, 0.07, iron);
-      for (let b = 0; b < w; b += 0.55) box(b - w * 0.5 + 0.1, level + 0.81, f + 1.21, 0.048, 1, 0.08, iron);
-      if (rand() < 0.5)
-        for (let m = 0; m < 3; m++)
-          box(-w * 0.4 + m * 0.72, level + 1.06, f + 1.29, 0.62, 0.85, 0.07, pick(paint));
-      if (rand() < 0.45) {
-        box(w * 0.32, level + 2.27, f + 0.36, 1.05, 0.65, 0.7, 0xcfcbc1);
-        ball(w * 0.32, level + 2.27, f + 0.74, 0.27, 0.27, 0.06, 0x546672);
-      }
-    }
-  }
-  if (id === -1) {
-    box(0, 1.36, f + 0.1, w * 0.62, 2.68, 0.2, shutter);
-    return;
-  }
-  box(0, 1.47, f + 0.06, w * 0.93, 2.75, 0.2, g);
-  if (detail === 2) {
-    for (let j = 0; j < 3; j++) {
-      let u = (j - 1) * w * 0.31;
-      box(u, 1.36, f + 0.2, w * 0.286, 2.33, 0.16, j === 2 ? shutter : 0x263339);
-      if (j === 2) {
-        for (let m = 0; m < 8; m++) box(u, 0.53 + m * 0.24, f + 0.29, w * 0.28, 0.035, 0.024, iron);
-      } else {
-        for (let m = 0; m < 3; m++) {
-          box(u, 0.71 + m * 0.59, f + 0.49, w * 0.28, 0.08, 0.59, wood);
-          for (let b = -2; b < 3; b++)
-            box(
-              u + b * w * 0.051,
-              0.9 + m * 0.59,
-              f + 0.41,
-              w * 0.046,
-              0.18 + rand() * 0.25,
-              0.28,
-              pick(paint),
-            );
-        }
-      }
-    }
-    for (let j = 0; j < 12; j++) {
-      let u = w * ((j + 0.5) / 12 - 0.5);
-      box(u, 2.52, f + 1, w / 12 + 0.012, 0.14, 1.84, j % 2 ? ac : trim);
-      box(u, 2.36, f + 1.9, w / 12 + 0.012, 0.23, 0.09, j % 2 ? ac : trim);
-    }
-    board(w * 0.37, 1.51, f + 0.33, 1.04, 1.81, 100 + floor(rand() * 16));
-  }
-  box(0, 3.14, f + 0.2, w + 0.1, 1.14, 0.41, iron);
-  board(0, 3.14, f + 0.42, w, 1.12, id);
 }
 function hero() {
   start();
@@ -275,20 +177,35 @@ function hero() {
   scene.add(finish());
   for (let i = 2; i < spots.length; i++) {
     start();
+    if (i === 3) continue;
     let { x, z, sign } = spots[i];
     at(x, z);
-    if ([2, 3, 5, 6, 11].includes(i)) {
-      let w = i === 3 ? 40 : i === 2 ? 35 : 23,
+    if ([2, 5, 6, 11].includes(i)) {
+      let w = i === 2 ? 35 : 23,
         hh = i === 6 ? 11 : 7;
-      let color = i === 3 ? 0xc05138 : i === 6 ? 0xe79c47 : i === 5 ? 0xb66c4b : 0xe1b675;
+      let color = i === 6 ? 0xe79c47 : i === 5 ? 0xb66c4b : 0xe1b675;
       publicHall(x, z, w, hh, color, i);
-      box(0, hh, -4.68, 14, 3, 0.5, iron);
-      board(0, hh, -4.39, 13.95, 2.94, sign);
+      if (i !== 2 && i !== 6) {
+        box(0, hh, -4.68, 14, 3, 0.5, iron);
+        board(0, hh, -4.39, 13.95, 2.94, sign);
+      }
 
       if (i === 6)
         for (let k = 0; k < 6; k++)
           board(-8 + k * 3.2, 6.25, -4.25, 2.95, 4.77, [100, 108, 101, 114, 108, 103][k]);
       if (i === 2) {
+        box(17, 0.035, 4, 73, 0.031, 22, 0x8f887c);
+        for (let k = -2; k < 5; k++) {
+          box(k * 8 + 0.15, 0.058, 10, 0.106, 0.018, 9, trim);
+          box(k * 8, 0.06, 14, 7.8, 0.019, 0.092, trim);
+        }
+        for (let k of [-1, 1]) {
+          board(k * 11, 5.72, -4.4, 7.96, 2.71, 227);
+          box(k * 16, 1.43, -2.26, 0.24, 2.96, 0.35, 0x843e2d);
+        }
+        box(0, 7.47, -4.1, 14.4, 1.84, 0.45, 0x924c37);
+        board(0, 7.47, -3.84, 14.2, 1.73, 68);
+        board(0, 5.26, -4.13, 6, 1.32, 10);
         for (let u of [-1, 1]) {
           box(u * 11, 4.46, -2.25, 12, 1.32, 0.23, 0x296388);
           board(u * 11, 4.46, -2.1, 10.7, 1.23, u > 0 ? 19 : 20);
@@ -301,21 +218,14 @@ function hero() {
           for (let u of [-1.7, 1.7]) box(9 * j + u, 0.5, -1, 0.14, 1, 0.48, iron);
         }
       }
-      if (i === 3) {
-        for (let u of [-13, 13]) {
-          box(u, 6.45, -8.3, 5.3, 6.65, 6.44, 0xac402b);
-          box(u, 9.83, -8.3, 5.8, 0.46, 7, trim);
-          ball(u, 10.13, -8.3, 2.8, 2.92, 2.8, 0xeab771);
-          post(u, 12.65, -8.3, 0.09, 1.8, iron);
-          for (let v of [-1, 0, 1]) box(u + v * 1.42, 6.76, -4.98, 0.9, 3.7, 0.22, glass);
-        }
-        box(0, 7, -9, 8, 6, 8, trim);
-        box(0, 10.1, -9, 8.5, 0.5, 8.5, color);
-        ball(0, 11, -9, 3.4, 2.4, 3.4, 0xebe1cd);
-      }
       if (i === 5) for (let a of [0, 1]) post(a * 12 - 6, 11, -17, 1.15, 22, 0xa3492d);
     } else {
       let dx = [9, 10, 14, 15, 16, 17].includes(i) ? -7 : 0;
+      if ([4, 9, 10, 14, 15, 16, 17].includes(i)) {
+        const p = clearVerge(x + dx, z - 6);
+        at(p.x, p.z + 4);
+        dx = 0;
+      }
       box(dx, 3.55, -4, 6.66, 1.75, 0.23, iron);
       board(dx, 3.55, -3.86, 6.6, 1.71, sign);
       for (let u of [-2.55, 2.55]) box(dx + u, 1.55, -4, 0.16, 3.1, 0.16, iron);
@@ -329,8 +239,12 @@ function hero() {
           box(s * 6.2, 0.81, 3 * j, 0.11, 0.7, 0.12, iron);
         }
     }
-    if (i === 4 || i === 9 || i === 10) stand(x + 3, z - 1, 0, 0);
+    if ([4, 9, 10, 17].includes(i)) {
+      const p = clearVerge(x + 6, z - 2);
+      stand(p.x, p.z, atan2(p.x - x, z - p.z), 0);
+    }
     if (i === 13) for (let k = 0; k < 8; k++) stand(x + k * 4 - 15, z - 7, 0, 9);
+    landmarkFeatures(i, x, z);
     if (i === 7 || i === 12) {
       at(x, z);
       box(0, 0.02, 0, 3, 0.08, 22, 0xd1b582);
@@ -338,8 +252,10 @@ function hero() {
       box(0, 0.86, -10, 0.44, 0.04, 0.045, trim);
     }
     at(0, 0);
-    if (i !== 8) tree(x + 11, z + 3, 1.1);
-    tree(x - 12, z - 4, 1.25);
+    for (const s of [-1, 1]) {
+      const p = clearVerge(x + s * 14, z + s * 4);
+      if (i !== 2 && i !== 16) tree(p.x, p.z, 1.13);
+    }
     scene.add(finish());
   }
 }
@@ -364,13 +280,8 @@ function blocked(x, z, r) {
     }
   return false;
 }
-let base;
+
 function ground() {
-  start();
-  box(0, -0.54, 0, 650, 1, 650, 0xbab37c);
-  base = paveMesh();
-  base.castShadow = false;
-  scene.add(base);
   start();
   for (let [name, g] of data.areas) {
     let pts = g.map(([x, z]) => new T.Vector2(x, z)),
@@ -439,7 +350,7 @@ function decorate() {
   seed = 235;
   for (let l of roads) {
     let { x, z, a, c, s, len, w } = l;
-    if (w < 6) continue;
+    if (w < 6 && !l.name) continue;
     for (let side of [1, -1])
       for (let j = 5; j < len; j += 10) {
         let r = w / 2 + 7.5,
@@ -448,12 +359,18 @@ function decorate() {
         if (
           (abs(X) < 36 && abs(Z) < 101) ||
           (abs(Z - X * 0.15) < 30 && X < 0 && X > -120) ||
-          spots.some((p) => hypot(X - p.x, Z - p.z) < 23)
+          spots.some((p) => hypot(X - p.x, Z - p.z) < ([9, 10, 14, 15, 17].includes(p.i) ? 11 : 23))
         )
           continue;
-        if (nearRoad(X, Z)[0] < 5.4) continue;
-        let crowded = tile(X, Z).blocks.length > 4;
-        let type = crowded && rand() < 0.83 ? 1 : rand() < 0.7 ? 2 : 0;
+        if (nearRoad(X, Z)[0] < 5.4 || reserveLand(X, Z, 5)) continue;
+        const kind = terrainAt(X, Z);
+        if (kind === 80 || kind === 90) continue;
+        let crowded =
+          (l.name && tile(X, Z).blocks.length > 0) ||
+          kind === 50 ||
+          tile(X, Z).blocks.length > 3 ||
+          hypot(X, Z + 370) < 390;
+        let type = crowded && rand() < 0.94 ? 1 : rand() < (kind === 40 ? 0.16 : 0.62) ? 2 : 0;
         if (type) tile(X, Z).items.push([X, Z, a + (side > 0 ? PI : 0), type]);
       }
   }
@@ -466,14 +383,17 @@ function makeCell(t, high) {
   for (let [x, z, a, type] of items) {
     if (type === 1) {
       at(x, z, a);
-      shop(9.85, 9.9, pick([1, 2, 2, 3, 3, 4]), pick([0, 1, 2, 3, 4, 5, 6, 7, 28, 29]), high ? 2 : 0);
+      shop(9.85, 9.9, pick([1, 2, 2, 3, 3, 4]), business(x, z), high ? 2 : 0);
       solid(x, z, 9.85, 9.9, a);
-      if (high && rand() < 0.38) {
+      const nextSeed = seed;
+      if (high) curbDetails(x, z, 9.85, a);
+      if (high && rand() < 0.19) {
         pole(3.7, 6.5);
         let id = abs(round(x + z)) % 16;
         board(3.7, 3.3, 6.66, 1.39, 2, 100 + id, 0.3);
         board(3.7, 3.3, 6.32, 1.39, 2, 100 + ((id + 3) % 16), PI + 0.3);
       }
+      seed = nextSeed;
     } else {
       at(0, 0);
       tree(x, z, 0.86 + rand() * 0.45);
@@ -481,34 +401,45 @@ function makeCell(t, high) {
   }
   for (let [u, v, w, d, a] of blocks) {
     if (
+      reserveLand(u, v, min(12, max(w, d) * 0.45)) ||
       (abs(u) < 25 && abs(v) < 103) ||
       (abs(v - u * 0.15) < 26 && u < 0 && u > -116) ||
       spots.some((p) => hypot(p.x - u, p.z - v) < min(49, 20 + max(w, d) / 2))
     )
       continue;
     let [r, l] = nearRoad(u, v);
-    if (r < 2.8 || (l && l.w >= 6 && r < 13)) continue;
+    if (r < 1.75 || (l && (l.w >= 6 || l.name) && r < 12.2)) continue;
     w = min(w, 32);
     d = min(d, 32);
     let scale = min(1, (r - 0.48) / (hypot(w, d) * 0.5));
     if (scale < 0.43) continue;
     w *= scale;
     d *= scale;
+    if (l && r < 18 && abs(cos(a - l.a)) < 0.66) {
+      [w, d] = [d, w];
+      a += PI / 2;
+    }
     if (l && cos(a) * (l.z - v) - sin(a) * (l.x - u) < 0) a += PI;
     at(u, v, a);
     let k = 1 + floor(rand() * 3),
-      id = rand() < 0.4 ? floor(rand() * 8) : -1,
+      id = r < 9 && rand() < (l?.name?.length ? 0.55 : 0.22) ? business(u, v) : -1,
       saveSeed = seed;
     shop(w, d, k, id, high && r < 20 ? 1 : 0);
     solid(u, v, w, d, a);
     seed = saveSeed;
   }
-  if (!blocks.length && !items.length) {
+  if (blocks.length < 5 || terrainAt(x + 32, z + 32) === 10) {
     at(0, 0);
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 12; i++) {
       let u = x + rand() * 64,
         v = z + rand() * 64;
-      if (nearRoad(u, v)[0] > 4 && !spots.some((p) => dist(p, { x: u, z: v }) < 16)) tree(u, v, 1.15);
+      if (
+        !reserveLand(u, v, 2) &&
+        (terrainAt(u, v) === 10 || (i < 2 && terrainAt(u, v) !== 80)) &&
+        nearRoad(u, v)[0] > 3 &&
+        !spots.some((p) => dist(p, { x: u, z: v }) < 16)
+      )
+        tree(u, v, 1.15);
     }
   }
   let g = finish();
@@ -572,7 +503,7 @@ function publicHall(x, z, w, h, color, i) {
     box(0, 3.06, -7 - j * 3, 0.1, 0.43, 0.1, iron);
     box(0, 2.86, -7 - j * 3, 1.6, 0.08, 0.12, wood, j * 2);
   }
-  if (i === 3 || i === 2 || i === 6) {
+  if (i === 2 || i === 6) {
     wall(0, -11.35, 8, 1, 1.09, 0xa25d38);
     box(0, 1.15, -11.35, 8.23, 0.2, 1.12, trim);
     for (let j = -1; j <= 1; j++) {
@@ -610,30 +541,4 @@ function publicHall(x, z, w, h, color, i) {
         box(r * 5, 0.39, -10.83 + m * 2.49, 6, 0.19, 0.51, wood);
       }
   }
-}
-function railYard() {
-  start();
-  at(-362, -676, 0.65);
-  // Main approach northwest of the station entrance.
-  for (let j = -3; j <= 3; j++) {
-    let z = j * 16;
-    box(8, 0.16, z, 7, 0.32, 16, 0xc3b7a5);
-    box(4.72, 0.34, z, 0.32, 0.05, 16, 0xf5c234);
-    box(8, 3, z, 0.26, 6, 0.26, iron);
-    box(8, 5.81, z, 7.9, 0.24, 16, 0x3f788c);
-    box(8, 5.56, z, 7.6, 0.24, 0.25, iron);
-  }
-  for (let j = -3; j <= 3; j++) {
-    let z = j * 18;
-    box(0, 1.86, z, 3.2, 3.1, 17.54, 0x30638c);
-    box(0, 2.06, z, 3.26, 1.15, 17.6, 0x8dcede);
-    box(0, 3.41, z, 3.4, 0.38, 17.8, 0xccccbd);
-    for (let k = -5; k <= 5; k++) box(0, 2.13, z + k * 1.29, 3.28, 0.89, 0.87, 0x233a45);
-    for (let s of [-1, 1]) {
-      box(0, 1.84, z + s * 7.5, 3.29, 2.78, 1.04, 0x193745);
-      board(1.67, 2.98, z, 3.86, 0.51, 19, -PI / 2);
-      for (let k of [-0.57, 0.57]) wheel(s * 1.46, 0.45, z + k * 12, 0.46);
-    }
-  }
-  scene.add(finish());
 }

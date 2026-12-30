@@ -159,10 +159,12 @@ function view() {
     dz = -cos(yaw);
   let indoors =
     !driving &&
-    [2, 3, 5, 6, 11].some((i) => {
-      let s = spots[i];
-      return p.z < s.z - 2.3 && p.z > s.z - 14.8 && abs(p.x - s.x) < (i === 3 ? 20 : i === 2 ? 17.5 : 11.5);
-    });
+    (stationInside(p) ||
+      [2, 5, 6, 11].some((i) => {
+        let s = spots[i];
+        return p.z < s.z - 2.3 && p.z > s.z - 14.8 && abs(p.x - s.x) < (i === 3 ? 20 : i === 2 ? 17.5 : 11.5);
+      }));
+  if (!driving && mode === 0 && dist(p, spots[3]) < 18 && !indoors) r += 2.85;
   if (indoors && mode === 0) {
     r = 2.85;
     angle = min(0.29, angle);
@@ -194,7 +196,7 @@ function view() {
     let pitch = clamp(tilt - 0.12, -0.54, 0.62);
     cam.lookAt(cam.position.x + dx * 5, cam.position.y - 5 * Math.tan(pitch), cam.position.z + dz * 5);
   }
-  base.position.set(round(p.x), 0, round(p.z));
+
   sky.position.copy(cam.position);
   sun.position.set(round(p.x) - 45, cfg.light === 1 ? 26 : 62, round(p.z) + 26);
   sun.target.position.set(round(p.x), 0, round(p.z));
@@ -238,7 +240,15 @@ function visit(i) {
   delivery = null;
   let s = spots[i];
   if (i === 0) jump(startPos.x, startPos.z, startPos.a);
-  else jump(s.x, s.z + ([2, 3, 5, 6, 11].includes(i) ? 8.1 : 4.2));
+  else if (i === 3) stationVisit();
+  else if (i === 8) jump(s.x, s.z, PI);
+  else if (i === 15) {
+    let l = nearRoad(s.x, s.z)[1],
+      a = wrap(l.a + PI / 2);
+    if (abs(a) > PI / 2) a = wrap(a + PI);
+    jump(s.x, s.z, a);
+  } else jump(s.x, s.z + ([2, 5, 6, 11].includes(i) ? 8.1 : 4.2));
+  if (i === 2) Object.assign(park, { x: 82, z: -464, a: 0.18 });
   toast(s.name);
 }
 function go(s) {
@@ -368,20 +378,23 @@ function controls() {
 }
 async function init() {
   await Promise.all([
+    loadSurfaces(),
     document.fonts.load('800 24px DM'),
     document.fonts.load('800 24px Hindi'),
     document.fonts.load('500 14px DM'),
   ]);
   resize();
   lighting();
+  surfaceLight();
   drawAtlas();
   indexMap();
-  pave();
+  pavementMaterials();
   ground();
   skyDetails();
   shadows();
   hero();
   railYard();
+  serviceLots();
   cityFurniture();
   decorate();
   stream(foot);

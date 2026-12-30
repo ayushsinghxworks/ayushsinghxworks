@@ -370,7 +370,12 @@ const extraPlaces = [
   ['Bandha Road', 46, -1788],
 ].map(([name, x, z]) => ({ name, x, z, info: 'Mapped location in Mau • approximate street view' }));
 function bestName(p, near, d, road) {
-  const close = extraPlaces.find((s) => dist(p, s) < (s.name === 'Aurangabad' ? 290 : 54));
+  const close = extraPlaces.reduce((best, s) => {
+    const r = dist(p, s);
+    return r < (s.name === 'Aurangabad' ? 290 : s.a != null ? 24 : 54) && (!best || r < dist(p, best))
+      ? s
+      : best;
+  }, null);
   if (close && d > 47) return close.name;
   if (d < 100) return near.name;
   return (road?.name || 'Mau')

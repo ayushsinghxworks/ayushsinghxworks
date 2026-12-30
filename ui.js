@@ -47,7 +47,8 @@ function refresh() {
     (s) =>
       s.act &&
       (dist(s, p) < 9.6 ||
-        ([2, 3, 5, 6].includes(s.i) && abs(p.x - s.x) < 9 && p.z < s.z && p.z > s.z - 14.7)) &&
+        (s.i === 3 && stationBooking(p)) ||
+        ([2, 5, 6].includes(s.i) && abs(p.x - s.x) < 9 && p.z < s.z && p.z > s.z - 14.7)) &&
       !driving,
   );
   let far = dist(foot, park) > 6;
@@ -138,6 +139,7 @@ function drawMap(canvas, x, z, k, mini = false) {
     Y = (v) => (v - z) * k + h / 2;
   c.fillStyle = '#dce4c5';
   c.fillRect(0, 0, w, h);
+  c.drawImage(coverMap, X(landStart[0]), Y(landStart[1]), landScale[0] * k, landScale[1] * k);
   c.lineCap = 'round';
   c.lineJoin = 'round';
   function path(g) {
@@ -294,13 +296,32 @@ function closePanel() {
   resetKeys();
   refresh();
 }
+function filterPlaces(value) {
+  const list = $('places'),
+    q = value.toLowerCase().trim();
+  const rows = list.querySelectorAll('button.list'),
+    all = [...spots, ...extraPlaces];
+  let found = 0;
+  rows.forEach((row, j) => {
+    const s = all[j];
+    const labels = s.sign != null ? signs[s.sign].join(' ') : s.info;
+    const match = (s.name + ' ' + labels).toLowerCase().includes(q);
+    row.hidden = !match;
+    if (match) found++;
+  });
+  list.querySelectorAll('small,h3').forEach((h) => {
+    if (!h.closest('#point')) h.hidden = !!q;
+  });
+  $('noneFound').hidden = found !== 0;
+  if (q) $('point').innerHTML = '';
+}
 function citymap() {
   mx = quiz ? 0 : me().x;
   mz = quiz ? -1260 : me().z - 240;
   scale = quiz ? 0.19 : 0.66;
   panel(
     'Map of Mau',
-    '<div class="layout"><div class="mapwindow"><canvas id="big"></canvas><div class="zoom"><button onclick="zoom(1.6)">+</button><button onclick="zoom(.625)">−</button><button onclick="centre()">◎</button></div></div><div id="places"><div id="point"></div><small>Quick travel</small>' +
+    '<div class="layout"><div class="mapwindow"><canvas id="big"></canvas><div class="zoom"><button onclick="zoom(1.6)">+</button><button onclick="zoom(.625)">−</button><button onclick="centre()">◎</button></div></div><div id="places"><input id="placeFilter" type="text" aria-label="Find a place" placeholder="Search Mau · मऊ" autocomplete="off" oninput="filterPlaces(this.value)"><p id="noneFound" hidden>No matches. Try a road or landmark.</p><div id="point"></div><small>Quick travel</small>' +
       spots
         .map(
           (s) =>
@@ -314,7 +335,7 @@ function citymap() {
             '</b></button>',
         )
         .join('') +
-      '</div></div><p class="mapline">Drag to pan. Tap anywhere to drop a pin. Distances are straight-line. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Microsoft · <a href="#" onclick="about();return false">About & controls</a></p>',
+      '</div></div><p class="mapline">Drag to pan. Tap anywhere to drop a pin. Distances are straight-line. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · Microsoft · ESA WorldCover · <a href="#" onclick="about();return false">About & controls</a></p>',
     true,
   );
   if (quiz) {
@@ -406,7 +427,7 @@ function selectSpot(i) {
 function travel() {
   delivery = null;
   if (focusSpot.i != null) visit(focusSpot.i);
-  else jump(focusSpot.x, focusSpot.z);
+  else jump(focusSpot.x, focusSpot.z, focusSpot.a || 0);
 }
 function zoom(n) {
   scale = clamp(scale * n, 0.06, 6);
@@ -429,7 +450,7 @@ function centre() {
 function about() {
   panel(
     'Mau City Explorer',
-    '<p>Play Market Run or Where in Mau? from City trail. Walk through the open entrances at the station, bus stand, mill, cinema and college.</p><p>An original illustrated city based on a 10.5 × 9.4 km extract of Mau. Roads and places follow the map. Buildings are simplified from estimated footprints. Shops, activities, traffic and signs are imagined. Please don’t use this game for navigation.</p><h3>Controls</h3><p>WASD or arrows to move. Shift to run or boost. Drag to look around. E to call, enter or leave your vehicle. F to interact. V for three camera views. H for horn. Space to brake. M for map, C to customize, R for radio and B for trail. Esc closes a panel.</p><p>Walk with the joystick. In a vehicle, drag the rim or slide across its centre to steer, then hold Gas or Brake. Shift D/R while stopped with G. Tap the wheel centre for the horn or the mirror to centre your view. Tap the map for instant travel.</p><p>© <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. Building estimates from Microsoft Global ML Building Footprints under CDLA Permissive 2.0. Made with Three.js, DM Sans and Noto Sans Devanagari. Licences included in the HTML.</p><div class="row"><button onclick="citymap()">Map</button><button onclick="visit(0)">Back to start</button></div>',
+    '<p>Play Market Run or Where in Mau? from City trail. Walk through the open entrances at the station, bus stand, mill, cinema and college.</p><p>An original illustrated city based on a 10.5 × 9.4 km extract of Mau. Roads and places follow the map. Buildings are simplified from estimated footprints. Retail shops, activities and traffic are imagined. The station, bus stand and service buildings use approximate geometry. Satellite land cover is from 2021. Please don’t use this game for navigation.</p><h3>Controls</h3><p>WASD or arrows to move. Shift to run or boost. Drag to look around. E to call, enter or leave your vehicle. F to interact. V for three camera views. H for horn. Space to brake. M for map, C to customize, R for radio and B for trail. Esc closes a panel.</p><p>Walk with the joystick. In a vehicle, drag the rim or slide across its centre to steer, then hold Gas or Brake. Shift D/R while stopped with G. Tap the wheel centre for the horn or the mirror to centre your view. Tap the map for instant travel.</p><p>© <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. Building estimates from Microsoft Global ML Building Footprints under CDLA Permissive 2.0. Land cover from ESA WorldCover 2021 (CC BY 4.0), with modified Copernicus Sentinel data. Made with Three.js, DM Sans and Noto Sans Devanagari. Licences included in the HTML.</p><div class="row"><button onclick="citymap()">Map</button><button onclick="visit(0)">Back to start</button></div>',
   );
 }
 function trail() {
