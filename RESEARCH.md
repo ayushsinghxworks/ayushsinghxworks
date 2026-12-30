@@ -12,6 +12,12 @@ The [G. L. Bajaj Campus 3D page](https://indexhtml-sigma-gilt.vercel.app/) descr
 4. The [district travel guide](https://mau.nic.in/en/tourism/how-to-reach-district/) identifies bus connections to Varanasi, Azamgarh and Gorakhpur. They appear on in-game destination boards. The simulation covers the city area only. The [Uttar Pradesh One District One Product page](https://odopup.in/en/article/Mau) describes woven fabrics and sarees. This informed the textile displays and outfit activity.
 5. The [municipal list](https://mau.nic.in/en/about-district/administration/nagarpalika-mau/) includes Rampur Chakia. The map separately records [Rampur–Chakiya Road](https://www.openstreetmap.org/way/87755798) and [Rajarampura Road](https://www.openstreetmap.org/way/87755228). Neither is confirmed to be the intended “Rajpur.” “Ajmer Tiraha,” “Ajmer Chauraha” and “Tugajipur” could not be verified as distinct city points. The game uses the mapped names without inventing those matches.
 
+## Visual map checks
+
+I compared the [central streets at zoom 16](https://www.openstreetmap.org/#map=16/25.9323/83.5668) with the [wider city at zoom 14](https://www.openstreetmap.org/#map=14/25.9420/83.5630). The bus stand lies east of Sahadatpura Road. The wider view shows Aurangabad to the northwest and separate carriageways along NH 128B on the western and southern approaches to Azamgarh Morh. The 15 extra map pins include street names, with a single representative position for each road. The game uses the vector data and includes no rendered map tiles.
+
+The dividers follow the midpoint between pairs of mapped carriageways. Their precise openings, paint, plants and reflectors are artistic choices. The traffic island, Hindi posters and three-auto stand are also illustrative. The map checks establish approximate geography and cannot verify today's street furniture or shop façades.
+
 ## Scope and limitations
 
 The rectangle spans approximately 10.5 km east–west by 9.4 km north–south, about 99 km². It covers the urban core and surroundings, not the whole administrative district. About 370.4 km of road and path centre lines are included, counting separated carriageways individually. The data includes 1,328 clipped road polylines, 41 rail polylines and 11 river polylines. The 51,246 building candidates are satellite-derived estimates represented by oriented rectangles. The renderer simplifies, omits or replaces some of them to make space for streets, landmarks and market scenes.

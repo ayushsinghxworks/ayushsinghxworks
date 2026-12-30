@@ -40,8 +40,8 @@ function refresh() {
   let nearest = spots.reduce((a, b) => (dist(a, p) < dist(b, p) ? a : b)),
     d = dist(nearest, p),
     rd = nearRoad(p.x, p.z)[1];
-  let name = d < 115 ? nearest.name : rd?.name || 'Mau';
-  $('place').innerText = name.replace(/\b[a-z]/g, (x) => x.toUpperCase());
+  let name = bestName(p, nearest, d, rd);
+  $('place').innerText = name.replace(/(^| )[a-z]/g, (x) => x.toUpperCase());
   $('count').textContent = stamps.length + ' / 8';
   active = spots.find(
     (s) =>
@@ -102,6 +102,7 @@ function refresh() {
       fmt(dist(p, goal)) +
       '</span> ×';
   }
+  showDriver();
   missionUI();
   let id = [
     round(p.x),
@@ -216,7 +217,7 @@ function drawMap(canvas, x, z, k, mini = false) {
     c.stroke();
   }
   let shown = [];
-  for (let s of spots) {
+  for (let s of mini || k < 0.53 ? spots : [...spots, ...extraPlaces]) {
     if (X(s.x) < 0 || X(s.x) > w || Y(s.z) < 0 || Y(s.z) > h) continue;
     if (mini && !s.act && s !== goal) continue;
     dot(s.x, s.z, mini ? 13 : 12, stamps.includes(s.i) ? '#18846a' : s.act ? '#e76132' : '#2d5b60');
@@ -324,6 +325,24 @@ function citymap() {
       (guessPin ? '' : 'disabled') +
       '>Confirm pin</button></div>';
   }
+  if (!quiz)
+    $('places').insertAdjacentHTML(
+      'beforeend',
+      '<h3>More places</h3>' +
+        extraPlaces
+          .map(
+            (s, j) =>
+              '<button class="list" onclick="showPoint(extraPlaces[' +
+              j +
+              '])">' +
+              icon('pin') +
+              s.name +
+              '<b>' +
+              fmt(dist(s, me())) +
+              '</b></button>',
+          )
+          .join(''),
+    );
   let el = $('big'),
     drag;
   el.onpointerdown = (e) => {
@@ -342,12 +361,14 @@ function citymap() {
     if (hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) {
       let x = clamp(mx + (2 * (e.clientX - r.left) - el.width / 2) / scale, -5170, 5290),
         z = clamp(mz + (2 * (e.clientY - r.top) - el.height / 2) / scale, -5260, 4100),
-        s = spots.find((s) => hypot(s.x - x, s.z - z) * scale < 22);
+        s = (scale < 0.53 ? spots : [...spots, ...extraPlaces]).find(
+          (s) => hypot(s.x - x, s.z - z) * scale < 22,
+        );
       if (quiz) {
         guessPin = { x, z };
         $('confirmGuess').disabled = false;
         paintMap();
-      } else if (s) selectSpot(s.i);
+      } else if (s) showPoint(s);
       else
         showPoint({
           x,
@@ -408,7 +429,7 @@ function centre() {
 function about() {
   panel(
     'Mau City Explorer',
-    '<p>Play Market Run or Where in Mau? from City trail. Walk through the open entrances at the station, bus stand, mill, cinema and college.</p><p>An original illustrated city based on a 10.5 × 9.4 km extract of Mau. Roads and places follow the map. Buildings are simplified from estimated footprints. Shops, activities, traffic and signs are imagined. Please don’t use this game for navigation.</p><h3>Controls</h3><p>WASD or arrows to move. Shift to run or boost. Drag to look around. E to call, enter or leave your vehicle. F to interact. V for three camera views. H for horn. Space to brake. M for map, C to customize, R for radio and B for trail. Esc closes a panel.</p><p>On mobile, use the joystick and drag the scene to look. Tap the map for instant travel.</p><p>© <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. Building estimates from Microsoft Global ML Building Footprints under CDLA Permissive 2.0. Made with Three.js, DM Sans and Noto Sans Devanagari. Licences included in the HTML.</p><div class="row"><button onclick="citymap()">Map</button><button onclick="visit(0)">Back to start</button></div>',
+    '<p>Play Market Run or Where in Mau? from City trail. Walk through the open entrances at the station, bus stand, mill, cinema and college.</p><p>An original illustrated city based on a 10.5 × 9.4 km extract of Mau. Roads and places follow the map. Buildings are simplified from estimated footprints. Shops, activities, traffic and signs are imagined. Please don’t use this game for navigation.</p><h3>Controls</h3><p>WASD or arrows to move. Shift to run or boost. Drag to look around. E to call, enter or leave your vehicle. F to interact. V for three camera views. H for horn. Space to brake. M for map, C to customize, R for radio and B for trail. Esc closes a panel.</p><p>Walk with the joystick. In a vehicle, drag the rim or slide across its centre to steer, then hold Gas or Brake. Shift D/R while stopped with G. Tap the wheel centre for the horn or the mirror to centre your view. Tap the map for instant travel.</p><p>© <a href="https://openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> under ODbL. Building estimates from Microsoft Global ML Building Footprints under CDLA Permissive 2.0. Made with Three.js, DM Sans and Noto Sans Devanagari. Licences included in the HTML.</p><div class="row"><button onclick="citymap()">Map</button><button onclick="visit(0)">Back to start</button></div>',
   );
 }
 function trail() {
@@ -494,8 +515,8 @@ function hit() {
 }
 function swapPoster(i) {
   let c = atlas.getContext('2d'),
-    img = c.getImageData(i * 256, 1920, 256, 128);
-  c.putImageData(img, 0, 1920);
+    img = c.getImageData(i * 256, 2304, 256, 352);
+  c.putImageData(img, 0, 2304);
   tex.needsUpdate = true;
   finishStop(6, 'Poster up');
 }
@@ -515,7 +536,8 @@ function getBus(j) {
   setVehicle(4, [1, 2, 4][j]);
   driving = true;
   yaw = park.a;
-  mode = 0;
+  mode = cfg.driverView ?? 1;
+  drive.lever = 1;
   finishStop(2, 'Bus ready · Free drive');
 }
 function fabric(j) {
@@ -562,6 +584,10 @@ function change(k, v) {
     lighting();
     stream(me());
   }
+  if (k === 'driverView' && driving) {
+    mode = v;
+    showDriver();
+  }
   if (k === 'shirt') dress();
   if (k === 'crowd') populate();
   if (k === 'model' || k === 'paint') {
@@ -603,6 +629,11 @@ function tune() {
     '<h3>Vehicle</h3>' +
       select('model', models) +
       colors(cfg.paint, 'carColor') +
+      '<h3>Start driving in</h3>' +
+      select('driverView', ['Chase', 'Driver seat', 'Overhead']) +
+      '<h3>Steering sensitivity</h3><input aria-label="Steering sensitivity" type="range" min=".55" max="1.5" step=".05" value="' +
+      (cfg.sensitivity || 1) +
+      '" oninput="cfg.sensitivity=Number(this.value);save()">' +
       '<h3>Shirt</h3>' +
       colors(cfg.shirt, 'shirtColor') +
       '<h3>Time of day</h3>' +
@@ -697,6 +728,7 @@ function radio() {
 }
 function horn() {
   if (!driving) return;
+  signalUntil = t + 1.4;
   context ??= new AudioContext();
   for (let f of [352, 445]) {
     let o = context.createOscillator(),

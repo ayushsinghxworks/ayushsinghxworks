@@ -216,6 +216,17 @@ function garage() {
   scene.add(car);
   velocity = 0;
 }
+// Parked vehicles keep their original heading. Use a rounded footprint at the corners.
+function parkedHit(x, z, r) {
+  return traffic.some((o) => {
+    if (o.l) return false;
+    const dx = x - o.x,
+      dz = z - o.z;
+    const side = abs(dx * o.c + dz * o.s) - widths[o.m] / 2;
+    const end = abs(dx * o.s - dz * o.c) - lengths[o.m] / 2;
+    return side < r && end < r && hypot(max(0, side), max(0, end)) < r;
+  });
+}
 function populate() {
   for (let o of [...actors, ...traffic]) drop(o.g);
   actors = [];
@@ -232,10 +243,12 @@ function populate() {
     scene.add(g);
     g.position.set(x, 0.02, z);
     g.rotation.y = -a;
-    traffic.push({ g });
+    traffic.push({ g, m, x, z, c: cos(a), s: sin(a) });
   }
   if (hypot(p.x, p.z) < 250) {
     parked(3, 7.32, -17.4, 0.13, '#ffbf23');
+    parked(3, 7.95, -21.65, 0.17, '#ffd650');
+    parked(3, 8.52, -25.9, 0.16, '#e5b327');
     parked(5, 9.43, -16, -0.66, '#c23527');
     parked(5, 9.89, -17, 0.48, '#4087a3');
     parked(1, -3.91, -34, 0.16, 0xf7efe1);
@@ -257,6 +270,7 @@ function populate() {
       s = (j % 2 ? 1 : -1) * (l.w * 0.5 + 0.98);
     walker(l.x + u * l.c - s * l.s, l.z + u * l.s + s * l.c, l.a + PI / 2, 10);
   }
+  streetLife(p, lines);
   for (let l of lines.slice(0, 5)) {
     if (l.w < 8 || l.len < 42) continue;
     for (let j = 0; j < cfg.crowd * 2; j++) {
@@ -277,15 +291,7 @@ function populate() {
 function animatePeople(dt, t) {
   let p = me();
   if (cfg.crowd && ride && dist(p, ride) > 106) populate();
-  for (let o of actors) {
-    let { g, x, z, l, a, phase, speed } = o;
-    let u = (t * speed + phase * l) % (2 * l),
-      s = u < l ? 1 : -1,
-      v = u < l ? u : 2 * l - u;
-    g.position.set(x + v * sin(a), 0.065 + 0.035 * abs(sin(t * 6 + phase)), z - v * cos(a));
-    g.rotation.y = -a + (s === 1 ? 0 : PI);
-    g.pose(0.46 * sin(t * 6 + phase));
-  }
+  for (let o of actors) moveWalker(o, dt, t);
   for (let o of traffic) {
     if (!o.l) continue;
     let { l, g, s } = o;

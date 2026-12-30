@@ -51,10 +51,19 @@ input{font:inherit;accent-color:#e28328;min-width:0;max-width:100%}input[type=te
 @media(max-width:660px){.layout{display:block;overflow:auto}.mapwindow{height:42vh}#places{width:auto;max-height:27vh;margin-top:10px}.tr{gap:5px}.tr button,#radio{width:36px;height:39px}.tr button svg{width:20px}#panel.citymap{max-height:96vh}#city b{max-width:137px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}}
 @media(max-height:530px){:root{--gap:10px}#mini{width:84px;height:84px}.bl{left:auto;right:var(--gap);top:64px}#nav{left:50%;right:auto;top:12px;transform:translateX(-50%)}#joy{width:98px;height:98px;bottom:19px;left:19px}#panel.citymap{height:100%}#toast{top:46%}.br{gap:5px;bottom:14px}#speed{position:absolute;bottom:0;right:130px}#enter,#action,#fast{height:38px}}
 .guessing .bl,.guessing #joy,.guessing #camera,.guessing #tune{display:none!important}#nav{display:flex;align-items:center}#nav span{white-space:nowrap}#panel .zoom button{background:#fffaf1}#panel .list{overflow-wrap:anywhere}
+@drivercss@
 </style></head>
 <body>
 <canvas id="game"></canvas>
 <div id="hud">
+<div hidden id="cockpit">
+<canvas id="glass"></canvas>
+<button id="mirror" title="Rear-view mirror · tap to centre the windshield"><canvas id="rear" width="360" height="104"></canvas></button>
+<canvas id="rim" width="640" height="640" aria-label="Drag wheel to steer, tap middle for horn" title="Turn to steer · tap centre to honk"></canvas>
+<button id="hornPad" title="Horn (H)"><svg viewBox="0 0 24 24"><path d="M3 10h4l6-5v14l-6-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></svg></button>
+<div id="pedals"><button id="stick" title="Shift between drive and reverse (G)">D</button>
+<button id="brake" title="Brake (Space)">BRAKE</button><button id="accelerate" title="Accelerate (W)">GAS</button></div>
+</div>
 <div class="pos tl">
 <button id="city" title="Explore Mau"><span id="logo">मऊ</span><span><small>MAU · UTTAR PRADESH</small><b id="place">Azamgarh Morh</b></span></button>
 <button id="trail"><i data-icon="stamp"></i> City trail <b id="count">0 / 8</b></button>

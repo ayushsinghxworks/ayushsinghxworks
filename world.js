@@ -13,7 +13,18 @@ function rand() {
 }
 const pick = (a) => a[floor(rand() * a.length)],
   dist = (a, b) => hypot(a.x - b.x, a.z - b.z);
-let cfg = { model: 0, paint: 0, shirt: 1, light: 0, tag: 'मऊ साड़ी घर', crowd: 1, quality: 1, volume: 0.35 },
+let cfg = {
+    driverView: 1,
+    sensitivity: 1,
+    model: 0,
+    paint: 0,
+    shirt: 1,
+    light: 0,
+    tag: 'मऊ साड़ी घर',
+    crowd: 1,
+    quality: 1,
+    volume: 0.35,
+  },
   stamps = [],
   best = 0;
 try {
@@ -92,7 +103,7 @@ function lighting() {
 }
 const atlas = document.createElement('canvas');
 atlas.width = 2048;
-atlas.height = 2048;
+atlas.height = 3072;
 const tex = new T.CanvasTexture(atlas);
 tex.colorSpace = T.SRGBColorSpace;
 tex.anisotropy = 2;
@@ -217,7 +228,7 @@ let customPoster = null;
 function drawAtlas() {
   let c = atlas.getContext('2d');
   c.fillStyle = 'white';
-  c.fillRect(0, 0, 2048, 2048);
+  c.fillRect(0, 0, atlas.width, atlas.height);
   signs[1][0] = cfg.tag;
   signs[23][0] = cfg.plate || 'UP 54 AT 1926';
   signs.forEach(([h, e, b, f], i) => {
@@ -235,66 +246,8 @@ function drawAtlas() {
     c.fillText(e, 256, 157, 449);
     c.restore();
   });
-  for (let i = 0; i < 4; i++) {
-    let [h, e, b, f] = signs[32 + i];
-    c.save();
-    c.translate(i * 256, 1920);
-    c.scale(1, 0.25);
-    c.fillStyle = b;
-    c.fillRect(0, 0, 256, 512);
-    c.strokeStyle = f;
-    c.lineWidth = 7;
-    c.strokeRect(10, 10, 236, 492);
-    c.fillStyle = f;
-    c.textAlign = 'center';
-    c.font = '800 50px Hindi';
-    c.fillText(h, 128, 93, 222);
-    for (let j = 0; j < 18; j++) {
-      c.save();
-      c.translate(128, 250);
-      c.rotate((j * PI) / 9);
-      c.fillRect(-6, 64, 12, 51);
-      c.restore();
-    }
-    c.beginPath();
-    c.arc(128, 250, 56, 0, TAU);
-    c.fill();
-    c.save();
-    c.translate(128, 250);
-    c.fillStyle = c.strokeStyle = b;
-    if (i === 0) {
-      c.rotate(-0.42);
-      c.fillRect(-27, -36, 54, 72);
-      c.fillStyle = f;
-      for (let j = -28; j < 33; j += 12) c.fillRect(-27, j, 54, 4);
-    }
-    if (i === 1) {
-      c.font = '800 84px DM';
-      c.fillText('♫', 0, 25);
-    }
-    if (i === 2) {
-      c.rotate(0.63);
-      c.fillRect(-18, -28, 21, 65);
-      c.fillRect(-12, -51, 9, 27);
-      c.beginPath();
-      c.arc(20, 0, 11, 0, TAU);
-      c.fill();
-    }
-    if (i === 3) {
-      c.beginPath();
-      c.moveTo(-40, 20);
-      c.lineTo(0, -27);
-      c.lineTo(40, 20);
-      c.fill();
-      c.fillRect(-5, -38, 7, 40);
-    }
-    c.restore();
-    c.font = '800 28px DM';
-    c.fillText(e, 128, 422, 224);
-    c.fillText('★   ★   ★', 128, 474);
-    c.restore();
-  }
-  if (customPoster) c.drawImage(customPoster, 0, 1920, 256, 128);
+  posters(c);
+  if (customPoster) c.drawImage(customPoster, 0, 2304, 256, 352);
   tex.needsUpdate = true;
 }
 const unit = new T.BoxGeometry().toNonIndexed(),
@@ -340,12 +293,16 @@ function shape(geo, x, y, z, w, h, d, col, ang = 0, tag = -1) {
     p.push(cx + dx * C - dz * S, y + a[i + 1] * h, cz + dx * S + dz * C);
     n.push(b[i] * C - b[i + 2] * S, b[i + 1], b[i] * S + b[i + 2] * C);
     c.push(cl.r, cl.g, cl.b);
-    if (tag < 0) u.push(0.85, 0.028);
-    else if (tag >= 100) u.push(((tag - 100) * 256 + 128 + a[i] * 248) / 2048, (64 + a[i + 1] * 121) / 2048);
+    if (tag < 0) u.push(0.85, 0.302);
+    else if (tag >= 100)
+      u.push(
+        (((tag - 100) % 8) * 256 + 128 + a[i] * 248) / 2048,
+        1 - (2304 + 352 * floor((tag - 100) / 8) + 176 - a[i + 1] * 345) / 3072,
+      );
     else
       u.push(
         ((tag % 4) * 512 + 256 + a[i] * 506) / 2048,
-        1 - (floor(tag / 4) * 192 + 96 - a[i + 1] * 185) / 2048,
+        1 - (floor(tag / 4) * 192 + 96 - a[i + 1] * 185) / 3072,
       );
   }
 }
@@ -380,7 +337,7 @@ function tri(a, b, c, color) {
     batch.p.push(...p);
     batch.n.push(v.x, v.y, v.z);
     batch.c.push(q.r, q.g, q.b);
-    batch.u.push(0.85, 0.028);
+    batch.u.push(0.85, 0.302);
   }
 }
 function drop(g) {
@@ -402,10 +359,10 @@ const spots = [
   ['Bal Niketan Tiraha', 190, -1339, 13, 'The crossing between Sahadatpura Road and the way to Bhiti.'],
   ['Bhiti Chauraha', 948, -1210, 14, 'A junction on the Mau–Gorakhpur corridor.'],
   ['DCSK PG College', 111, -616, 15, 'A campus near Soni Dhapa Ground.'],
-  ['Ambedkar Stadium', 625, -3130, 17, 'Explore the sports grounds north of the Tamsa.'],
+  ['Bhimrao Ambedkar Stadium', 625, -3130, 17, 'Explore the sports grounds north of the Tamsa.'],
   ['New Sabji Mandi', 634, -3356, 27, 'The northern market, distinct from the central Sabji Mandi.'],
   ['Rajarampura Road', -1351, -2241, 24, 'A mapped street in northwestern Mau.'],
-  ['Rampur Chakia Rd', -2160, -2600, 36, 'Explore the western side of Mau.'],
+  ['Rampur–Chakiya Road', -2160, -2600, 36, 'Explore the western side of Mau.'],
   ['Tamsa crossing', 842, -1724, 38, 'Look west towards the rail crossing.'],
   ['Ballia Morh', 440, -2972, 39, 'North of the river, near the stadium and the new vegetable market.'],
 ].map(([name, x, z, sign, info, act], i) => ({ name, x, z, sign, info, act, i }));
@@ -453,9 +410,9 @@ function segments(g, fun) {
   }
 }
 function indexMap() {
-  for (let [w, name, g] of data.roads)
+  for (let [idx, [w, name, g]] of data.roads.entries())
     segments(g, (x, z, a, len, c, s) => {
-      let l = { w, name, x, z, a, len, c, s };
+      let l = { w, name: [1, 1079, 1080].includes(idx) ? 'NH 128B' : name, x, z, a, len, c, s, idx };
       roads.push(l);
       let X = x + len * c,
         Z = z + len * s;

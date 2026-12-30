@@ -1,0 +1,291 @@
+#glass,
+#cockpit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#cockpit {
+  color: #faf9ee;
+  --steel: linear-gradient(165deg, #51585b, #242b2d 40%, #171d20);
+  --diam: clamp(188px, 36vh, 370px);
+}
+#rim {
+  position: absolute;
+  left: calc(54% - var(--diam) / 2);
+  bottom: calc(-1 * var(--diam) * 0.43);
+  width: var(--diam);
+  height: var(--diam);
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 6px 6px #07090a88);
+}
+#rim:active {
+  cursor: grabbing;
+}
+#mirror {
+  position: absolute;
+  left: 44%;
+  transform: translateX(-50%);
+  top: 17px;
+  width: clamp(175px, 19vw, 302px);
+  padding: 5px;
+  background: var(--steel);
+  border: 2px solid #141718;
+  border-radius: 16px;
+  box-shadow: 0 5px 11px #0005;
+}
+#mirror:before {
+  content: '';
+  position: absolute;
+  left: 46%;
+  top: -22px;
+  width: 23px;
+  height: 22px;
+  background: #1b2023;
+  z-index: -1;
+}
+#rear {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  transform: scaleX(-1);
+  border: 1px solid #888;
+}
+#pedals {
+  position: absolute;
+  bottom: clamp(22px, 4vh, 54px);
+  right: clamp(23px, 4vw, 85px);
+  display: flex;
+  align-items: end;
+  gap: clamp(12px, 1.6vw, 36px);
+}
+#pedals button,
+#hornPad {
+  background: var(--steel);
+  border: 2px solid #939596;
+  border-bottom: 5px solid #101416;
+  border-radius: 15px;
+  width: clamp(56px, 6vw, 88px);
+  height: clamp(76px, 11vh, 115px);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 5px 10px #05090c7a;
+  touch-action: none;
+  padding: 8px 7px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  font-size: 11px;
+  text-shadow: 0 1px 2px #0008;
+}
+#pedals button:before {
+  content: '';
+  display: block;
+  width: 86%;
+  flex: 1;
+  background: repeating-linear-gradient(#090e0f 0px 4px, #414548 4px 6px, #696969 6px 7px);
+  border-radius: 7px;
+  box-shadow: inset 0 2px 3px #0006;
+}
+#pedals #stick {
+  font-size: 21px;
+  width: 45px;
+  height: 64px;
+  color: #70ebc0;
+  gap: 3px;
+}
+#pedals #stick:before {
+  content: 'D / R';
+  background: none;
+  box-shadow: none;
+  color: #ced2d0;
+  white-space: nowrap;
+  font-size: 9px;
+  flex: none;
+  width: auto;
+}
+#pedals #accelerate {
+  height: clamp(100px, 14vh, 154px);
+  color: #83f3c5;
+}
+#pedals #brake,
+#pedals #stick.reverse {
+  color: #ff987c;
+}
+#pedals .down {
+  transform: translateY(5px) scale(0.97);
+  box-shadow: inset 0 0 10px currentColor;
+  border-color: currentColor;
+}
+#hornPad {
+  position: absolute;
+  left: calc(54% - var(--diam) * 0.8);
+  bottom: 4%;
+  width: 48px;
+  height: 46px;
+}
+.motoring #joy,
+.motoring #hint,
+.motoring .br .touch,
+.incab #speed {
+  display: none !important;
+}
+.motoring .br {
+  top: calc(var(--gap) + 63px);
+  bottom: auto;
+}
+.motoring #enter {
+  height: 41px;
+  font-size: 14px;
+  padding: 0 11px;
+  border-radius: 13px;
+}
+.motoring #nav {
+  top: 132px;
+}
+.motoring #toast {
+  top: 26%;
+}
+.motoring:not(.incab) #rim {
+  --diam: clamp(145px, 24vh, 210px);
+  bottom: 20px;
+  left: calc(50% - var(--diam) / 2);
+}
+.motoring:not(.incab) #hornPad {
+  left: calc(50% - clamp(145px, 24vh, 210px));
+}
+@media (max-width: 800px), (max-height: 530px), (pointer: coarse) {
+  #cockpit #rim {
+    --diam: min(40vw, 43vh, 219px);
+    bottom: 16px;
+    left: 17px;
+  }
+  #cockpit #mirror {
+    top: 9px;
+    left: 48%;
+    width: min(22vw, 160px);
+    padding: 3px;
+    border-radius: 11px;
+  }
+  .motoring .bl {
+    bottom: auto;
+    top: 122px;
+    left: 12px;
+    right: auto;
+  }
+  .motoring #mini {
+    width: 91px;
+    height: 91px;
+  }
+  .motoring #enter {
+    height: 35px;
+    font-size: 12px;
+  }
+  .motoring .br {
+    top: 65px;
+  }
+  .motoring #nav {
+    top: 108px;
+  }
+  #cockpit #pedals {
+    right: 15px;
+    bottom: 20px;
+    gap: 10px;
+  }
+  #cockpit #hornPad {
+    left: auto;
+    right: 15px;
+    bottom: 145px;
+    height: 37px;
+    width: 45px;
+  }
+  #cockpit #pedals button {
+    width: 53px;
+    padding: 7px;
+    font-size: 10px;
+  }
+  #cockpit #pedals #stick {
+    width: 43px;
+    font-size: 18px;
+  }
+  #cockpit #pedals #accelerate {
+    height: 108px;
+  }
+}
+@media (max-width: 660px) {
+  #cockpit #mirror {
+    left: 50%;
+    width: 123px;
+    top: 119px;
+  }
+  #mirror:before {
+    display: none;
+  }
+  .motoring #nav {
+    top: 176px;
+    left: 50%;
+    transform: translateX(-50%);
+    right: auto;
+    max-width: 80%;
+  }
+  .motoring #toast {
+    top: 31%;
+  }
+  #cockpit #pedals {
+    right: 10px;
+    gap: 7px;
+  }
+  #cockpit #rim {
+    bottom: 20px;
+    left: 11px;
+  }
+  #cockpit #pedals #brake {
+    height: 77px;
+  }
+  #cockpit #pedals #stick {
+    height: 58px;
+  }
+  #cockpit #hornPad {
+    bottom: 145px;
+  }
+}
+@media (max-height: 530px) {
+  .motoring .bl {
+    top: 65px;
+    left: 12px;
+  }
+  .motoring #mini {
+    width: 69px;
+    height: 69px;
+  }
+  .motoring #trail {
+    display: none;
+  }
+  .motoring #nav {
+    top: 79px;
+  }
+  .motoring .br {
+    top: 58px;
+  }
+  #cockpit #hornPad {
+    bottom: 128px;
+    width: 40px;
+    height: 33px;
+  }
+  #cockpit #rim {
+    bottom: 7px;
+    left: 16px;
+  }
+  #cockpit #pedals {
+    bottom: 10px;
+  }
+  #cockpit #pedals #accelerate {
+    height: 90px;
+  }
+  #cockpit #pedals #brake {
+    height: 68px;
+  }
+}

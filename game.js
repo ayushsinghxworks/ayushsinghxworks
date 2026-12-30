@@ -11,6 +11,7 @@ let inputs = {},
   trailing = 0,
   trailClock = 0;
 function resetKeys() {
+  resetDrive();
   keys.clear();
   fast = false;
   drag = null;
@@ -23,12 +24,22 @@ function setVehicle(m, paint = cfg.paint) {
   garage();
   save();
 }
+function carBlocked(x, z, a) {
+  const r = widths[cfg.model] * 0.52,
+    u = lengths[cfg.model] * 0.5 - r;
+  const test = (x, z, r) => blocked(x, z, r) || dividerHit(x, z, r) || parkedHit(x, z, r);
+  if (test(x, z, r)) return true;
+  for (const sign of [-1, 1]) {
+    if (test(x + sin(a) * u * sign, z - cos(a) * u * sign, r * 0.89)) return true;
+  }
+  return false;
+}
 function moveCarToPlayer() {
   let a = foot.a;
   for (let k of [0, 1, -1, 2, -2, 3, -3, 4]) {
     let x = foot.x + sin(a + k * 0.785) * 4,
       z = foot.z - cos(a + k * 0.785) * 4;
-    if (!blocked(x, z, 1.2)) {
+    if (!carBlocked(x, z, a)) {
       Object.assign(park, { x, z, a });
       return;
     }
@@ -38,13 +49,18 @@ function moveCarToPlayer() {
 function enter() {
   if (quiz) return;
   if (driving) {
+    if (abs(velocity) > 3) {
+      velocity = 0;
+      toast('Stopped · tap Get out again');
+      return;
+    }
     let found = false;
     for (let a of [1, -1, 0, 2]) {
       let angle = park.a + (a * PI) / 2,
         d = abs(a) === 1 ? widths[cfg.model] * 0.5 + 1 : lengths[cfg.model] * 0.5 + 1,
         x = park.x + d * sin(angle),
         z = park.z - d * cos(angle);
-      if (!blocked(x, z, 0.35)) {
+      if (!blocked(x, z, 0.35) && !parkedHit(x, z, 0.35)) {
         Object.assign(foot, { x, z, a: park.a });
         found = true;
         break;
@@ -62,11 +78,14 @@ function enter() {
       toast('Your ' + models[cfg.model].toLowerCase() + ' is here');
       return;
     }
+    if (carBlocked(park.x, park.z, park.a)) moveCarToPlayer();
     driving = true;
     yaw = park.a;
     lookUntil = 0;
   }
-  mode = 0;
+  mode = driving ? (cfg.driverView ?? 1) : 0;
+  drive.lever = 1;
+  mirrorTime = -1;
   tilt = 0.25;
   resetKeys();
   refresh();
@@ -89,14 +108,9 @@ function move(dt) {
     p = me(),
     X = 0,
     Z = 0;
+  const heading = p.a;
   if (driving) {
-    let cap = [23, 26, 27, 15, 20, 29][cfg.model] * (turbo ? 1.4 : 1);
-    let target = dy * cap * (dy < 0 ? 0.38 : 1);
-    let accel = (keys.has(' ') ? 36 : velocity * dy < 0 ? 22 : !dy ? 7 : turbo ? 16 : 10) * dt;
-    if (keys.has(' ')) target = 0;
-    velocity += clamp(target - velocity, -accel, accel);
-    p.a += dx * (velocity < 0 ? -1 : 1) * dt * min(1.73, abs(velocity) * 0.42) * (cfg.model === 4 ? 0.7 : 1);
-    if (!drag && t > lookUntil) yaw += wrap(p.a - yaw) * min(1, dt * 5);
+    driveStep(dt, dx, dy);
     X = sin(p.a) * velocity * dt;
     Z = -cos(p.a) * velocity * dt;
   } else {
@@ -111,11 +125,8 @@ function move(dt) {
   }
   let radius = driving ? widths[cfg.model] * 0.52 : 0.28;
   let free = (x, z) => {
-    if (blocked(x, z, radius)) return false;
-    if (driving) {
-      let u = lengths[cfg.model] * 0.5 - radius;
-      return ![1, -1].some((s) => blocked(x + sin(p.a) * u * s, z - cos(p.a) * u * s, radius * 0.89));
-    }
+    if (driving) return !carBlocked(x, z, p.a);
+    if (blocked(x, z, radius) || parkedHit(x, z, radius)) return false;
     let a = x - park.x,
       b = z - park.z;
     return (
@@ -130,7 +141,11 @@ function move(dt) {
     } else if (!driving) {
       if (free(p.x + X, p.z)) p.x += X;
       if (free(p.x, p.z + Z)) p.z += Z;
-    } else velocity *= 0.23;
+    } else {
+      p.a = heading;
+      drive.kick = min(1, abs(velocity) * 0.12);
+      velocity *= 0.15;
+    }
   }
   stream(p);
 }
@@ -160,13 +175,25 @@ function view() {
       }
   if (mode === 0 && r < 0.85) player.visible = false;
   if (mode === 1) {
-    aim = driving ? (cfg.model === 4 ? 3.7 : cfg.model === 5 ? 2.2 : 2.45) : 1.7;
+    aim = driving ? [1.34, 1.31, 1.68, 1.57, 2.33, 1.75][cfg.model] : 1.7;
     player.visible = false;
   }
   cam.position.set(p.x - r * dx * cos(angle), aim + r * sin(angle), p.z - r * dz * cos(angle));
   cam.lookAt(p.x + 5 * dx, aim + (0.13 - angle * 0.35) * 5, p.z + 5 * dz);
   if (mode === 1) cam.lookAt(p.x + 5 * dx, aim - tanSafe(angle) * 5, p.z + 5 * dz);
   if (mode === 2) cam.lookAt(p.x, 0, p.z);
+  car.visible = !inCab();
+  if (inCab()) {
+    let off = [0.39, 0.35, 0.44, 0, 0.77, 0][cfg.model],
+      forward = [0.2, 0.24, 0.35, 0.41, 3.55, 0.04][cfg.model];
+    cam.position.set(
+      p.x + off * cos(p.a) + forward * sin(p.a),
+      aim + drive.kick * 0.07,
+      p.z + off * sin(p.a) - forward * cos(p.a),
+    );
+    let pitch = clamp(tilt - 0.12, -0.54, 0.62);
+    cam.lookAt(cam.position.x + dx * 5, cam.position.y - 5 * Math.tan(pitch), cam.position.z + dz * 5);
+  }
   base.position.set(round(p.x), 0, round(p.z));
   sky.position.copy(cam.position);
   sun.position.set(round(p.x) - 45, cfg.light === 1 ? 26 : 62, round(p.z) + 26);
@@ -179,7 +206,8 @@ function camera() {
   if (quiz) return;
   mode = (mode + 1) % 3;
   tilt = 0.25;
-  toast(['Follow camera', 'First person', 'Bird’s-eye view'][mode]);
+  showDriver();
+  toast(['Follow camera', driving ? 'Driver view' : 'First person', 'Bird’s-eye view'][mode]);
 }
 function jump(x, z, a = 0) {
   stream({ x, z });
@@ -233,7 +261,7 @@ function frame(ms) {
       refresh();
       lastUI = t;
     }
-    gpu.render(scene, cam);
+    renderTrip();
   }
   requestAnimationFrame(frame);
 }
@@ -257,7 +285,19 @@ function controls() {
     if (k === ' ' || k.startsWith('arrow')) e.preventDefault();
     if (e.repeat) return;
     keys.add(k);
-    ({ e: enter, f: action, v: camera, m: citymap, r: radio, c: tune, h: horn, b: trail })[k]?.();
+    ({
+      e: enter,
+      f: action,
+      v: camera,
+      m: citymap,
+      r: radio,
+      c: tune,
+      h: horn,
+      g: () => {
+        if (driving) setGear(-drive.lever);
+      },
+      b: trail,
+    })[k]?.();
   });
   window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
   let can = $('game');
@@ -342,11 +382,13 @@ async function init() {
   shadows();
   hero();
   railYard();
+  cityFurniture();
   decorate();
   stream(foot);
   dress();
   garage();
   populate();
+  driverControls();
   controls();
   setupUI();
   frame(0);

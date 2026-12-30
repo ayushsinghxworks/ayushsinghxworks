@@ -8,23 +8,34 @@ Walk through Sabji Mandi, drive a bus along Sahadatpura Road, visit Mau Junction
 
 1. Save `index.html` and open it in a recent WebGL browser. The game includes the map, music, fonts and renderer. No database, login or API key is needed.
 2. Tap **City trail** for eight stamps, a timed market delivery, or a five-round game of **Where in Mau?**. For the delivery, collect a basket at Sabji Mandi and take it north to the bus stand. Step out to hand it over. Fast travel ends the run.
-3. Open the **map** for 18 stops. Tap anywhere to set a pin and choose directions or quick travel. The arrow points directly towards the destination. It does not calculate a road route.
-4. Use **Customize** to change between a cab, hatchback, SUV, auto-rickshaw, bus or motorbike. Adjust paint, clothing, day or dusk lighting, crowds, graphics, a shop sign and poster artwork. Try Light graphics on older devices.
+3. Open the **map** for 18 stops and 15 additional places or roads. Zoom in to see the additional labels. Tap anywhere to set a pin and choose directions or quick travel. The arrow points directly towards the destination. It does not calculate a road route.
+4. Use **Customize** to change between a cab, hatchback, SUV, auto-rickshaw, bus or motorbike. Adjust paint, clothing, day, dusk or night lighting, starting camera, steering sensitivity, crowds, graphics, a shop sign and poster artwork. Try Light graphics on older devices.
 5. Open **Bus radio** to play two original instrumentals, toggle street sounds or import songs you have permission to play. Personal audio and images stay in the current browser session. Settings, stamps and best times use local browser storage when available.
+
+## Driving through Mau
+
+![Driver’s view on the approach to Sahadatpura Road](driving.jpg)
+
+Enter a car to see the right-hand driving position, speedometer and working rear-view mirror. On a phone, hold the accelerator with one thumb while you turn the wheel with the other. Slide across the centre of the wheel for fine adjustments. Release to centre it. Stop before shifting or getting out. Tap the mirror to look straight ahead.
+
+Look for three autos by the market, street crossings, cows, dogs, goats and 16 Hindi poster designs. The horn can make pedestrians and animals step aside. Contact slows the car. Parked vehicles and planted dividers block your path. Moving vehicle traffic is decorative.
 
 ## Controls
 
 | Action | Keyboard or mouse | Touch |
 | --- | --- | --- |
-| Move, steer, reverse | WASD or arrows | Left joystick |
+| Walk | WASD or arrows | Left joystick |
+| Drive, reverse | W and S or up and down | Hold Gas in D or R |
+| Steer | A and D or left and right | Drag the wheel |
+| Shift while stopped | G | D / R |
 | Look around | Drag | Drag the scene |
-| Run or boost | Hold Shift | Hold Run or Turbo |
+| Run or boost | Hold Shift | Hold Run when walking |
 | Call, enter or leave a vehicle | E | Vehicle button |
 | Interact on foot | F | Nearby action button |
-| Follow, first person, overhead | V | Camera |
+| Follow, driver or first person, overhead | V | Camera |
 | Map, customization, radio | M, C, R | Top buttons |
 | Trail and challenges | B | City trail |
-| Brake, horn | Space, H | Release joystick to slow |
+| Brake, horn | Space, H | Brake pedal, wheel centre or horn button |
 | Close | Esc | × |
 
 ## Build and check
