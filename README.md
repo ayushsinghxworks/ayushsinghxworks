@@ -1,0 +1,40 @@
+# Mau City Explorer · मऊ
+
+Walk through Sabji Mandi, drive a bus along Sahadatpura Road, visit Mau Junction or look for the Tamsa crossing. This is an original illustrated game set in Mau, Uttar Pradesh.
+
+[Download the game](https://raw.githubusercontent.com/ayushsinghxworks/ayushsinghxworks/mau-explorer/index.html) · [Deploy a copy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fayushsinghxworks%2Fayushsinghxworks%2Ftree%2Fmau-explorer&project-name=mau-explorer&repository-name=mau-explorer) · [Map and research](RESEARCH.md)
+
+![Azamgarh Morh](mau.jpg)
+
+1. Save `index.html` and open it in a recent WebGL browser. The game includes the map, music, fonts and renderer. No database, login or API key is needed.
+2. Tap **City trail** for eight stamps, a timed market delivery, or a five-round game of **Where in Mau?**. For the delivery, collect a basket at Sabji Mandi and take it north to the bus stand. Step out to hand it over. Fast travel ends the run.
+3. Open the **map** for 18 stops. Tap anywhere to set a pin and choose directions or quick travel. The arrow points directly towards the destination. It does not calculate a road route.
+4. Use **Customize** to change between a cab, hatchback, SUV, auto-rickshaw, bus or motorbike. Adjust paint, clothing, day or dusk lighting, crowds, graphics, a shop sign and poster artwork. Try Light graphics on older devices.
+5. Open **Bus radio** to play two original instrumentals, toggle street sounds or import songs you have permission to play. Personal audio and images stay in the current browser session. Settings, stamps and best times use local browser storage when available.
+
+## Controls
+
+| Action | Keyboard or mouse | Touch |
+| --- | --- | --- |
+| Move, steer, reverse | WASD or arrows | Left joystick |
+| Look around | Drag | Drag the scene |
+| Run or boost | Hold Shift | Hold Run or Turbo |
+| Call, enter or leave a vehicle | E | Vehicle button |
+| Interact on foot | F | Nearby action button |
+| Follow, first person, overhead | V | Camera |
+| Map, customization, radio | M, C, R | Top buttons |
+| Trail and challenges | B | City trail |
+| Brake, horn | Space, H | Release joystick to slow |
+| Close | Esc | × |
+
+## Build and check
+
+Run `python3 build.py` in this folder to assemble the self-contained HTML. The build uses Python's standard library. The checked-in map assets are ready to use. See [RESEARCH.md](RESEARCH.md) to rebuild the geographic inputs.
+
+Run `python3 -m http.server 8040 --bind 127.0.0.1` for local development. The optional `python3 smoke.py` check uses Python Playwright and a local Chromium browser against that address. It steps through game state deterministically, including all landmark activities, audio and both challenges.
+
+For static hosting, only `index.html` is required. On Vercel, import the **mau-explorer** branch or deploy the self-contained file. The main branch of this portfolio is independent.
+
+## Credits
+
+Geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. Building estimates from [Microsoft Global ML Building Footprints](https://github.com/microsoft/GlobalMLBuildingFootprints), CDLA Permissive 2.0. Three.js r160 is MIT licensed. The fonts are DM Sans and Noto Sans Devanagari, both under the SIL Open Font License. Licence texts are in `assets` and embedded in the game. Original audio generated with OpenAI Sound.

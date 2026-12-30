@@ -50,6 +50,7 @@ input{font:inherit;accent-color:#e28328;min-width:0;max-width:100%}input[type=te
 @media(pointer:coarse),(max-width:850px){:root{--gap:14px}.desktop,#hint,.br .key{display:none!important}.touch:not([hidden]){display:flex!important}#joy{justify-content:center;align-items:center}.bl{bottom:auto;top:126px}#mini{width:113px;height:113px;border-width:3px}#mapkey{width:31px;height:31px;border-width:2px}#compass{font-size:9px;width:17px;height:17px;line-height:17px;top:5px}.pos{gap:7px}#city{padding:7px 11px 7px 7px;gap:8px;border-radius:13px}#logo{width:38px;height:38px;font-size:18px}#city b{font-size:16px}#city small{font-size:8px;letter-spacing:1.1px}.round,#radio{height:42px;width:42px;border-radius:13px;padding:0}#trail{font-size:11px;padding:7px 10px}#nav{top:78px;right:var(--gap);left:auto;transform:none;font-size:12px;max-width:52%;padding:6px 10px}#toast{top:36%}.br{bottom:26px}#enter,#action,#fast{height:46px;font-size:14px;padding:8px 13px}#credit{font-size:8px}#panel{padding:16px}#speed b{font-size:20px}}
 @media(max-width:660px){.layout{display:block;overflow:auto}.mapwindow{height:42vh}#places{width:auto;max-height:27vh;margin-top:10px}.tr{gap:5px}.tr button,#radio{width:36px;height:39px}.tr button svg{width:20px}#panel.citymap{max-height:96vh}#city b{max-width:137px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}}
 @media(max-height:530px){:root{--gap:10px}#mini{width:84px;height:84px}.bl{left:auto;right:var(--gap);top:64px}#nav{left:50%;right:auto;top:12px;transform:translateX(-50%)}#joy{width:98px;height:98px;bottom:19px;left:19px}#panel.citymap{height:100%}#toast{top:46%}.br{gap:5px;bottom:14px}#speed{position:absolute;bottom:0;right:130px}#enter,#action,#fast{height:38px}}
+.guessing .bl,.guessing #joy,.guessing #camera,.guessing #tune{display:none!important}#nav{display:flex;align-items:center}#nav span{white-space:nowrap}#panel .zoom button{background:#fffaf1}#panel .list{overflow-wrap:anywhere}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -69,7 +70,7 @@ input{font:inherit;accent-color:#e28328;min-width:0;max-width:100%}input[type=te
 <div id="hint" class="pos plate"></div>
 <div class="pos br">
 <div id="speed" hidden><b id="kmh">0</b><small>km/h</small></div>
-<button id="fast" class="touch"></button>
+<div class="touch" style="gap:6px"><button id="horn" hidden>Horn</button><button id="fast" class="touch"></button></div>
 <button hidden id="action"></button><button id="enter"></button>
 </div>
 <div id="joy" class="touch"><div id="knob"></div></div>
