@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,"><title>Mau • City Explorer</title>
+<meta name="theme-color" content="#193932">
+<style>
+@font-face{font-family:DM;src:url(data:font/ttf;base64,@body@);font-weight:400 599}
+@font-face{font-family:DM;src:url(data:font/ttf;base64,@bold@);font-weight:600 1000}
+@font-face{font-family:Hindi;src:url(data:font/ttf;base64,@dev@);font-weight:100 1000}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body,html{margin:0;overflow:hidden;background:#96d6ec;color:#153535;font:15px DM,Hindi,system-ui;height:100%;touch-action:none;user-select:none}
+:root{--paper:#fffaf0;--ink:#143431;--gold:#ffcb46;--dark:#122c2cf2;--gap:26px;--shadow:0 3px 0 #13252642,0 6px 18px #161e2329}
+button,label,.key{font:inherit;color:inherit}button,label.file{cursor:pointer;border:0;transition:transform .15s,filter .15s;display:inline-flex;gap:9px;align-items:center;justify-content:center;background:var(--paper);font-weight:800;line-height:1.14;padding:12px 15px;border-radius:14px}
+button:hover,.file:hover{filter:brightness(1.07);transform:translateY(-2px)}button:active,.file:active{transform:scale(.96)}
+button svg,span svg,div>svg{height:22px;width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;flex:none}
+button[disabled]{opacity:.55;pointer-events:none}
+#game,#hud,#loading,#veil{position:fixed;inset:0;width:100%;height:100%}#hud{pointer-events:none}#hud button,#hud #mini,#joy{pointer-events:auto}
+#loading{background:#173937;color:var(--gold);display:grid;place-content:center;text-align:center;z-index:10;font-weight:bold}#loading b{font-size:46px}#loading p{color:white}
+[hidden]{display:none!important}
+.pos{position:absolute;display:flex;gap:10px;align-items:center}.tl{left:var(--gap);top:var(--gap);align-items:start;flex-direction:column}.tr{right:var(--gap);top:var(--gap)}
+.bl{left:var(--gap);bottom:var(--gap);align-items:flex-start;flex-direction:column}
+.br{right:var(--gap);bottom:var(--gap);flex-direction:column;align-items:flex-end}
+.pos button,#mini,.plate{box-shadow:var(--shadow)}
+#city{border-radius:19px;padding:11px 19px 11px 11px;background:var(--paper);gap:13px;text-align:left}
+#logo{display:grid;background:#f6be3d;width:50px;height:50px;border-radius:13px;place-items:center;font-size:24px;font-family:Hindi;color:#213832;line-height:1;padding:5px 1px 0}
+small,.cap{display:block;font-size:10px;letter-spacing:1.65px;font-weight:800;text-transform:uppercase}
+#city b{display:block;font-size:21px;letter-spacing:-.8px;margin-top:3px}
+#city small{color:#597067}#trail{border-radius:13px;color:white;background:var(--dark);padding:10px 14px;font-size:13px}
+#trail svg,#trail b{color:var(--gold)}#trail b{border-left:1px solid #ffffff47;padding-left:11px}
+.round{height:49px;width:49px;padding:0;border-radius:16px}.round svg{width:23px;height:23px}
+#radio{height:49px;background:var(--dark);color:white;border-radius:16px;padding:0 17px}#radio svg{color:var(--gold)}
+#mini{display:block;cursor:pointer;width:182px;height:182px;border-radius:50%;border:5px solid var(--paper);background:#f5ebda}
+#compass{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:22px;height:22px;line-height:22px;text-align:center;background:#193a37;color:white;font-weight:bold;border-radius:50%;font-size:12px}
+#mapkey{position:absolute;right:1px;bottom:1px;background:#173937;color:white;border:3px solid var(--paper);border-radius:50%;width:39px;height:39px;padding:0}
+#hint{bottom:var(--gap);left:50%;transform:translateX(-50%);padding:10px 15px;background:#102726dc;color:white;font-size:13px;font-weight:600;border-radius:15px;gap:15px;white-space:nowrap}
+#hint span{display:flex;gap:6px;align-items:center}.key{font-weight:800;background:#ffffff21;border-radius:6px;padding:4px 7px;letter-spacing:.3px;font-size:12px;border:1px solid #ffffff4d}.key svg{height:14px;width:14px;vertical-align:middle}
+#action,#enter,#fast{height:52px;padding:0 14px 0 18px;font-size:16px}#enter,.gold{background:var(--gold)}.br .key{border-color:#142f2e40;background:#fffcf256;font-size:14px}
+#speed{background:var(--dark);color:white;border-radius:16px;padding:8px 18px;display:flex;align-items:center;gap:10px}#speed b{font-size:27px}
+#toast,#nav{position:absolute;top:19%;left:50%;transform:translateX(-50%);color:white;text-align:center;padding:12px 18px;background:var(--dark);border-radius:16px;max-width:85%;width:max-content;font-weight:700}#nav{top:var(--gap);color:var(--ink);background:var(--gold);padding:10px 14px;gap:8px;font-size:14px}
+#nav i{font-style:normal;font-size:19px}#nav span{font-size:12px}#credit{position:absolute;bottom:3px;left:9px;font-size:10px;color:white;text-shadow:0 1px 3px black}
+#veil{background:#09272677;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px);z-index:3}
+#panel{width:410px;max-width:100%;max-height:95%;border-radius:25px;overflow:auto;padding:23px;background:var(--paper);box-shadow:0 20px 80px #00130b70;touch-action:pan-y;overscroll-behavior:contain}
+.panelHead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panelHead button{height:38px;width:38px;border-radius:50%;padding:0;flex:none}
+h2,h3,p{margin:0}h2{font-size:27px;letter-spacing:-1px}h3{font-size:17px;letter-spacing:-.4px;margin:17px 0 9px}p{line-height:1.55;color:#526763;margin-bottom:15px;font-size:14px}a{color:inherit}
+#panel button,.file{background:#e6eadf;min-height:39px;font-size:14px}#panel .gold{background:var(--gold)}#panel .on{background:#163c37;color:white}#panel .row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:9px 0}#panel .row>*{flex:auto}#panel .list{width:100%;justify-content:start;text-align:left;gap:11px;margin:3px 0;line-height:1.3}#panel .list b{margin-left:auto}
+#panel .color{border:3px solid var(--paper);border-radius:50%;width:35px;min-height:35px;padding:0;flex:none}#panel .selected{outline:2px solid #183a37}
+#panel.citymap{width:990px;overflow:hidden;display:flex;flex-direction:column}.layout{display:flex;gap:16px;min-height:0}.mapwindow{position:relative;flex:1;height:min(65vh,610px);overflow:hidden;border-radius:17px}#big{width:100%;height:100%;touch-action:none;cursor:crosshair}.zoom{position:absolute;right:10px;bottom:10px;display:grid;gap:5px}.zoom button{box-shadow:var(--shadow)}#places{overflow:auto;width:282px;touch-action:pan-y}.mapline{margin:10px 0 0;font-size:12px}
+input{font:inherit;accent-color:#e28328;min-width:0;max-width:100%}input[type=text]{padding:12px;border:1px solid #b5b8a5;border-radius:12px;background:#fff}input[type=range]{width:100%}audio{width:100%}
+#joy{width:111px;height:111px;border-radius:50%;border:2px solid #fff9;background:#1e313750;display:grid;place-items:center;bottom:26px;left:26px;position:absolute}
+#knob{width:51px;height:51px;border-radius:50%;background:var(--paper);box-shadow:var(--shadow)}.touch{display:none!important}
+@media(pointer:coarse),(max-width:850px){:root{--gap:14px}.desktop,#hint,.br .key{display:none!important}.touch:not([hidden]){display:flex!important}#joy{justify-content:center;align-items:center}.bl{bottom:auto;top:126px}#mini{width:113px;height:113px;border-width:3px}#mapkey{width:31px;height:31px;border-width:2px}#compass{font-size:9px;width:17px;height:17px;line-height:17px;top:5px}.pos{gap:7px}#city{padding:7px 11px 7px 7px;gap:8px;border-radius:13px}#logo{width:38px;height:38px;font-size:18px}#city b{font-size:16px}#city small{font-size:8px;letter-spacing:1.1px}.round,#radio{height:42px;width:42px;border-radius:13px;padding:0}#trail{font-size:11px;padding:7px 10px}#nav{top:78px;right:var(--gap);left:auto;transform:none;font-size:12px;max-width:52%;padding:6px 10px}#toast{top:36%}.br{bottom:26px}#enter,#action,#fast{height:46px;font-size:14px;padding:8px 13px}#credit{font-size:8px}#panel{padding:16px}#speed b{font-size:20px}}
+@media(max-width:660px){.layout{display:block;overflow:auto}.mapwindow{height:42vh}#places{width:auto;max-height:27vh;margin-top:10px}.tr{gap:5px}.tr button,#radio{width:36px;height:39px}.tr button svg{width:20px}#panel.citymap{max-height:96vh}#city b{max-width:137px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}}
+@media(max-height:530px){:root{--gap:10px}#mini{width:84px;height:84px}.bl{left:auto;right:var(--gap);top:64px}#nav{left:50%;right:auto;top:12px;transform:translateX(-50%)}#joy{width:98px;height:98px;bottom:19px;left:19px}#panel.citymap{height:100%}#toast{top:46%}.br{gap:5px;bottom:14px}#speed{position:absolute;bottom:0;right:130px}#enter,#action,#fast{height:38px}}
+</style></head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+<div class="pos tl">
+<button id="city" title="Explore Mau"><span id="logo">मऊ</span><span><small>MAU · UTTAR PRADESH</small><b id="place">Azamgarh Morh</b></span></button>
+<button id="trail"><i data-icon="stamp"></i> City trail <b id="count">0 / 8</b></button>
+</div>
+<div class="pos tr">
+<button id="radio" title="Bus radio (R)"><i data-icon="radio"></i><span class="desktop" id="playing">Bus radio</span></button>
+<button class="round" id="camera" title="Camera (V)" aria-label="Camera"><i data-icon="camera"></i></button>
+<button class="round" id="tune" title="Customize (C)" aria-label="Customize"><i data-icon="tune"></i></button>
+<button class="round" id="map" title="City map (M)" aria-label="City map"><i data-icon="map"></i></button>
+</div>
+<button id="nav" hidden></button><div id="toast" hidden></div>
+<div class="pos bl"><canvas id="mini" width="376" height="376"></canvas><span id="compass">N</span><button id="mapkey" aria-label="Open map"><i data-icon="expand"></i></button></div>
+<div id="hint" class="pos plate"></div>
+<div class="pos br">
+<div id="speed" hidden><b id="kmh">0</b><small>km/h</small></div>
+<button id="fast" class="touch"></button>
+<button hidden id="action"></button><button id="enter"></button>
+</div>
+<div id="joy" class="touch"><div id="knob"></div></div>
+<div id="credit">© OpenStreetMap contributors · Microsoft</div>
+</div>
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+<div id="loading"><b>मऊ</b><p>Opening Mau…</p></div>
+<input type="file" id="files" accept="audio/*" multiple hidden><input type="file" id="photo" accept="image/*" hidden>
+<script>@three@</script>
+<script>
+const data=@map@, rawBlocks=atob('@blocks@'), songs=['data:audio/mpeg;base64,@song1@','data:audio/mpeg;base64,@song2@'];
+/* @credits@ */
+@code@
+</script></body></html>
