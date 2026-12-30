@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 206" width="1000" height="206" role="img" aria-label="ayushsinghxworks · Project portfolio">
+<defs>
+<pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.4" fill="#305346"/></pattern>
+<linearGradient id="bg"><stop stop-color="#0c161b"/><stop offset="1" stop-color="#0d2926"/></linearGradient>
+</defs>
+<rect width="1000" height="206" rx="18" fill="url(#bg)"/>
+<rect x="580" width="410" height="206" fill="url(#grid)"/>
+<g font-family="monospace">
+<text x="45" y="64" font-size="19" letter-spacing="4" fill="#7cf4b4">PROJECT PORTFOLIO</text>
+<text x="42" y="139" font-size="51" font-weight="bold" letter-spacing="-2" fill="#f1faf7">ayushsinghxworks</text>
+</g>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path stroke="#286551" stroke-width="3" d="M610 70h64l40-40h96m-220 120h80l25 25h135l40-40h100M850 30h48l40 40h32"/>
+<path stroke="#66eba0" stroke-width="6" d="M590 110h60V90h40v40h60V70h60v60h40V90h40v20h80"/>
+</g>
+<g fill="#82efbc"><circle cx="590" cy="110" r="5"/><circle cx="970" cy="110" r="5"/><circle cx="610" cy="70" r="5"/><circle cx="810" cy="30" r="5"/><circle cx="590" cy="150" r="5"/><circle cx="850" cy="30" r="5"/><circle cx="970" cy="70" r="5"/><circle cx="970" cy="135" r="5"/></g>
+</svg>

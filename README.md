@@ -1,15 +1,26 @@
-# Featured project
+![ayushsinghxworks · Project portfolio](./portfolio.svg)
 
-## [Recall](https://github.com/ayushsinghxworks/recall) · Local-first task check-ins
+## [Recall](https://github.com/ayushsinghxworks/recall) · A local-first task manager
 
-A checkbox tells you whether a task is done. **Recall helps you remember where to restart.** Review one task at a time, mark it partially done or blocked, and leave a note for your next session.
+**Where did I leave off?** Recall lets you mark a task as partially done or blocked, leave a note, and pick it up again in a one-card check-in.
 
-| When you need to… | Use |
+`JavaScript` `Progressive Web App` `Service Worker` `localStorage`
+
+[Run locally](https://github.com/ayushsinghxworks/recall#quick-start) · [Browse the repository](https://github.com/ayushsinghxworks/recall) · [View all public projects](https://github.com/ayushsinghxworks?tab=repositories)
+
+### Inside the code
+
+| Feature | Implementation |
 | --- | --- |
-| Resume interrupted work | Check-in cards with notes and a suggested next step |
-| Capture a quick errand | The lightweight checklist |
-| Move tasks to another device | JSON export and restore |
+| Resume a task | [Check-in flow](https://github.com/ayushsinghxworks/recall/blob/main/app.js) handles the queue, reminders and undo. |
+| Keep data on the device | [Storage module](https://github.com/ayushsinghxworks/recall/blob/main/storage.js) validates JSON backups and restores saved tasks. |
+| Reopen offline | [Service worker](https://github.com/ayushsinghxworks/recall/blob/main/sw.js) caches the app shell. |
 
-Recall runs in the browser and stores data locally. No account or backend is required.
+<details>
+<summary><strong>Try a one-minute walkthrough</strong></summary>
 
-[Run it locally](https://github.com/ayushsinghxworks/recall#quick-start) · [Explore the source](https://github.com/ayushsinghxworks/recall)
+After [starting Recall](https://github.com/ayushsinghxworks/recall#quick-start), add a task such as “Review a pull request.” Mark it partially done and leave a note about the next file to check. Reload the page and resume from that note.
+
+Tasks live in the current browser. Export a JSON backup before switching devices or clearing site data.
+
+</details>
