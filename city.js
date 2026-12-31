@@ -448,6 +448,7 @@ function makeCell(t, high) {
 }
 let lastCell = null;
 function stream(p) {
+  if (lite) return;
   let k = cellKey(p.x, p.z);
   if (lastCell === k) return;
   lastCell = k;

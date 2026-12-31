@@ -10,7 +10,7 @@ const drive = {
   distance: 0,
   speed: 0,
 };
-const inCab = () => driving && mode === 1;
+const inCab = () => !lite && driving && mode === 1;
 function resetDrive() {
   Object.assign(drive, { pull: null, gas: 0, brake: 0, pointer: 0, angle: 0 });
   document.querySelectorAll('.down').forEach((el) => el.classList.remove('down'));
@@ -358,6 +358,11 @@ function drawCockpit() {
 const rearCam = new T.PerspectiveCamera(26, 3.48, 0.25, 330);
 let mirrorTime = -1;
 function renderTrip() {
+  if (lite) {
+    paintLite();
+    drawCockpit();
+    return;
+  }
   if (inCab() && (t - mirrorTime > 0.12 || mirrorTime < 0)) {
     mirrorTime = t;
     let mirror = $('rear'),

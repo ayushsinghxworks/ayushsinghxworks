@@ -80,8 +80,8 @@ function refresh() {
       key('Shift') +
       (driving ? 'Turbo' : 'Run') +
       '</span><span>' +
-      key(icon('mouse')) +
-      'Look</span>' +
+      key(lite ? 'V' : icon('mouse')) +
+      (lite ? 'Zoom</span>' : 'Look</span>') +
       (driving ? '<span>' + key('H') + 'Horn</span>' : '');
     $('speed').hidden = !driving;
     $('horn').hidden = !driving;
@@ -535,6 +535,10 @@ function hit() {
   finishStop(7, n + ' runs!');
 }
 function swapPoster(i) {
+  if (lite) {
+    posterIndex = i;
+    return finishStop(6, 'Poster up');
+  }
   let c = atlas.getContext('2d'),
     img = c.getImageData(i * 256, 2304, 256, 352);
   c.putImageData(img, 0, 2304);
@@ -647,11 +651,12 @@ function tune() {
   let pos = $('panel').scrollTop;
   panel(
     'Customize Mau',
-    '<h3>Vehicle</h3>' +
+    '<div class="row"><button class="gold" onclick="switchGraphics(this.dataset.mode)" data-mode="' +
+      (lite ? '3d">Try 3D view' : 'lite">Switch to Lite') +
+      '</button></div><h3>Vehicle</h3>' +
       select('model', models) +
       colors(cfg.paint, 'carColor') +
-      '<h3>Start driving in</h3>' +
-      select('driverView', ['Chase', 'Driver seat', 'Overhead']) +
+      (lite ? '' : '<h3>Start driving in</h3>' + select('driverView', ['Chase', 'Driver seat', 'Overhead'])) +
       '<h3>Steering sensitivity</h3><input aria-label="Steering sensitivity" type="range" min=".55" max="1.5" step=".05" value="' +
       (cfg.sensitivity || 1) +
       '" oninput="cfg.sensitivity=Number(this.value);save()">' +
@@ -663,11 +668,13 @@ function tune() {
       select('crowd', ['Quiet', 'Local', 'Busy']) +
       '<h3>Graphics</h3>' +
       select('quality', ['Light', 'Balanced', 'High']) +
-      '<h3>Vehicle plate & saree shop sign</h3><div class="row"><input type="text" id="plate" maxlength="15" aria-label="Vehicle plate" value="' +
-      esc(cfg.plate || 'UP 54 AT 1926') +
-      '"></div><div class="row"><input type="text" id="tag" maxlength="28" value="' +
-      esc(cfg.tag) +
-      '"><button onclick="setSign()">Apply</button></div><div class="row"><label class="file" for="photo">Add a poster</label><button onclick="radio()">Bus radio</button></div><p>Your own images and audio stay on this device for this session.</p><div class="row"><button onclick="about()">Controls & credits</button><button class="gold" onclick="closePanel()">Done</button></div>',
+      (lite
+        ? '<div class="row"><button onclick="radio()">Bus radio</button><button class="gold" onclick="closePanel()">Done</button></div>'
+        : '<h3>Vehicle plate & saree shop sign</h3><div class="row"><input type="text" id="plate" maxlength="15" aria-label="Vehicle plate" value="' +
+          esc(cfg.plate || 'UP 54 AT 1926') +
+          '"></div><div class="row"><input type="text" id="tag" maxlength="28" value="' +
+          esc(cfg.tag) +
+          '"><button onclick="setSign()">Apply</button></div><div class="row"><label class="file" for="photo">Add a poster</label><button onclick="radio()">Bus radio</button></div><p>Your own images and audio stay on this device for this session.</p><div class="row"><button onclick="about()">Controls & credits</button><button class="gold" onclick="closePanel()">Done</button></div>'),
   );
   $('panel').scrollTop = pos;
 }
@@ -709,7 +716,9 @@ function toggleAudio() {
   if (playerAudio.paused) play(track);
   else playerAudio.pause();
 }
-const street = new Audio('data:audio/mpeg;base64,@market@');
+const street = new Audio();
+street.preload = 'none';
+street.src = 'data:audio/mpeg;base64,@market@';
 street.loop = true;
 street.volume = 0.18;
 function streetSound() {

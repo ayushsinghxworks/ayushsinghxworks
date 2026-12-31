@@ -58,6 +58,7 @@ function serviceLots() {
       info:
         signs[s.sign][1] + ' · ' + (s.id < 1e9 && s.sign === 67 ? 'Campus' : 'Street entrance') + ' in Mau',
     });
+    if (lite) continue;
     start();
     at(x, z, a);
     const width = school ? 22 : fuel ? 13 : 11;

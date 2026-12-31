@@ -91,6 +91,7 @@ function enter() {
   refresh();
 }
 function move(dt) {
+  if (lite && !driving) yaw = 0;
   if (quiz) return;
   let dx = clamp(
     (keys.has('d') || keys.has('arrowright') ? 1 : 0) -
@@ -206,6 +207,11 @@ function tanSafe(a) {
 }
 function camera() {
   if (quiz) return;
+  if (lite) {
+    mode = mode === 2 ? 0 : 2;
+    toast(mode === 2 ? 'Wide view' : 'Close view');
+    return;
+  }
   mode = (mode + 1) % 3;
   tilt = 0.25;
   showDriver();
@@ -265,8 +271,10 @@ function frame(ms) {
   if (!paused) {
     t += dt;
     move(dt);
-    animatePeople(dt, t);
-    view();
+    if (!lite) {
+      animatePeople(dt, t);
+      view();
+    }
     if (t - lastUI > 0.09) {
       refresh();
       lastUI = t;
@@ -312,6 +320,7 @@ function controls() {
   window.addEventListener('keyup', (e) => keys.delete(e.key.toLowerCase()));
   let can = $('game');
   can.onpointerdown = (e) => {
+    if (lite) return;
     can.setPointerCapture(e.pointerId);
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
   };
@@ -377,37 +386,42 @@ function controls() {
   };
 }
 async function init() {
-  await Promise.all([
-    loadSurfaces(),
-    document.fonts.load('800 24px DM'),
-    document.fonts.load('800 24px Hindi'),
-    document.fonts.load('500 14px DM'),
-  ]);
   resize();
   lighting();
-  surfaceLight();
-  drawAtlas();
   indexMap();
-  pavementMaterials();
-  ground();
-  skyDetails();
-  shadows();
-  hero();
-  railYard();
-  serviceLots();
-  cityFurniture();
-  decorate();
-  stream(foot);
-  dress();
-  garage();
-  populate();
+  if (lite) {
+    serviceLots();
+    initLite();
+  } else {
+    const fonts = ['800 24px DM', '800 24px Hindi', '500 14px DM'];
+    await Promise.all([loadSurfaces(), ...fonts.map((spec) => document.fonts?.load(spec).catch(() => {}))]);
+    surfaceLight();
+    drawAtlas();
+    pavementMaterials();
+    ground();
+    skyDetails();
+    shadows();
+    hero();
+    railYard();
+    serviceLots();
+    cityFurniture();
+    decorate();
+    stream(foot);
+    dress();
+    garage();
+    populate();
+  }
   driverControls();
   controls();
   setupUI();
   frame(0);
   $('loading').hidden = true;
+  if (lite) toast('Mau Lite · ' + (smallScreen ? 'Drag the joystick to walk' : 'Press W A S D to walk'));
 }
-init().catch((e) => {
-  console.error(e);
-  $('loading').innerText = 'Could not start the city. ' + e.message;
-});
+Promise.resolve()
+  .then(init)
+  .catch((e) => {
+    console.error(e);
+    if (!lite) switchGraphics('lite');
+    else bootError();
+  });

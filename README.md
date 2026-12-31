@@ -6,11 +6,13 @@ Walk through Sabji Mandi, drive a bus along Sahadatpura Road, visit Mau Junction
 
 ![Azamgarh Morh](mau.jpg)
 
-1. Save `index.html` and open it in a recent WebGL browser. The game includes the map, music, fonts and renderer. No database, login or API key is needed.
+1. Save `index.html` and open it in Chrome, Safari, or Firefox. If 3D is unavailable, the game automatically starts in Lite mode. You can also tap **Play in Lite mode** while loading or change modes in **Customize**. Switching reloads the city and resets your position. The game includes the map, music, fonts and renderer. No database, login or API key is needed.
 2. Tap **City trail** for eight stamps, a timed market delivery, or a five-round game of **Where in Mau?**. For the delivery, collect a basket at Sabji Mandi and take it north to the bus stand. Step out to hand it over. Fast travel ends the run.
 3. Open the **map** for 51 destinations. Search for a neighbourhood, school, station, bank or hospital. The search also recognises Hindi text from in-game signs. Zoom in to see the additional labels. Tap anywhere to set a pin and choose directions or quick travel. The arrow points directly towards the destination. It does not calculate a road route.
 4. Use **Customize** to change between a cab, hatchback, SUV, auto-rickshaw, bus or motorbike. Adjust paint, clothing, day, dusk or night lighting, starting camera, steering sensitivity, crowds, graphics, a shop sign and poster artwork. Try Light graphics on older devices.
 5. Open **Bus radio** to play two original instrumentals, toggle street sounds or import songs you have permission to play. Personal audio and images stay in the current browser session. Settings, stamps and best times use local browser storage when available.
+
+**Lite mode** shows Mau from above. Walk with the joystick or arrow keys. Choose **Enter car** to unlock the wheel, gears, and pedals. The camera button switches zoom levels. You can still visit all 51 locations and collect all eight stamps. Street-level scenes, the interior camera, and custom shop artwork are available in 3D.
 
 ## Across the city
 
@@ -58,7 +60,7 @@ Run `python3 build.py` in this folder to assemble the self-contained HTML. The b
 
 Run `python3 -m http.server 8040 --bind 127.0.0.1` for local development. The optional `python3 smoke.py` check uses Python Playwright and a local Chromium browser against that address. It steps through game state deterministically, including all landmark activities, audio and both challenges.
 
-For static hosting, only `index.html` is required. On Vercel, import the **mau-explorer** branch or deploy the self-contained file. The main branch of this portfolio is independent.
+Run `python3 test_lite.py` to check the no-WebGL fallback with touch controls. For a smaller hosted download, run `python3 build.py --web dist` and publish the entire output directory. The dedicated Lite entry is `lite.html`. For single-file hosting, only the root `index.html` is required. On Vercel, import the **mau-explorer** branch or deploy the self-contained file. The main branch of this portfolio is independent.
 
 ## Credits
 

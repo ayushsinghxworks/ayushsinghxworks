@@ -13,6 +13,7 @@ function rand() {
 }
 const pick = (a) => a[floor(rand() * a.length)],
   dist = (a, b) => hypot(a.x - b.x, a.z - b.z);
+const smallScreen = innerWidth <= 850 || matchMedia('(pointer: coarse)').matches;
 let cfg = {
     driverView: 1,
     sensitivity: 1,
@@ -22,7 +23,7 @@ let cfg = {
     light: 0,
     tag: 'मऊ साड़ी घर',
     crowd: 1,
-    quality: 1,
+    quality: smallScreen ? 0 : 1,
     volume: 0.35,
   },
   stamps = [],
@@ -41,18 +42,39 @@ function save() {
 const palette = ['#ffac27', '#159889', '#c6463e', '#f6eed5', '#346498', '#ed733f', '#453b52', '#f08095'];
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(61, 1, 0.12, 350);
-$('game').addEventListener('webglcontextcreationerror', () => {
-  $('loading').textContent =
-    'This game needs WebGL. Enable hardware acceleration or open it in another browser.';
-});
-const gpu = new T.WebGLRenderer({
-  canvas: $('game'),
-  antialias: true,
-  alpha: false,
-  powerPreference: 'high-performance',
-});
-gpu.shadowMap.enabled = true;
-gpu.shadowMap.type = T.PCFShadowMap;
+let gpu = null;
+if (!requestLite) {
+  try {
+    const canvas = $('game');
+    const options = { antialias: !smallScreen, alpha: false, powerPreference: 'high-performance' };
+    const context = canvas.getContext('webgl2', options) || canvas.getContext('webgl', options);
+    if (!context || context.getParameter(context.MAX_TEXTURE_SIZE) < 4096)
+      throw new Error('Unsupported graphics capabilities');
+    const renderer = new T.WebGLRenderer({
+      canvas,
+      context,
+      ...options,
+    });
+    renderer.shadowMap.type = T.PCFShadowMap;
+    $('game').addEventListener(
+      'webglcontextlost',
+      (e) => {
+        e.preventDefault();
+        switchGraphics('lite');
+      },
+      { once: true },
+    );
+    gpu = renderer;
+  } catch (e) {
+    console.warn('3D unavailable, starting Mau Lite.', e.message);
+  }
+}
+const lite = !gpu;
+if (lite) {
+  // A canvas that already acquired a WebGL context cannot become a 2D canvas.
+  $('game').replaceWith($('game').cloneNode(false));
+  document.body.classList.add('lite');
+}
 scene.fog = new T.FogExp2(0xffebce, 0.0096);
 const skyLight = new T.HemisphereLight(0xfff5e4, 0xffdfc8, 1.87),
   sun = new T.DirectionalLight(0xffebc3, 2.08);
@@ -79,6 +101,7 @@ vec3 d=normalize(p);float t=smoothstep(-.04,.64,d.y);vec3 c=mix(edge,zen,pow(t,.
 );
 scene.add(sky);
 function resize() {
+  if (lite) return sizeLite();
   gpu.setPixelRatio(min(devicePixelRatio, [0.8, 1.4, 2][cfg.quality]));
   gpu.setSize(innerWidth, innerHeight, false);
   gpu.shadowMap.enabled = cfg.quality > 0;
@@ -104,8 +127,8 @@ function lighting() {
   scene.fog.density = [0.012, 0.0074, 0.006][cfg.quality];
 }
 const atlas = document.createElement('canvas');
-atlas.width = 4096;
-atlas.height = 3072;
+atlas.width = lite ? 1 : 4096;
+atlas.height = lite ? 1 : 3072;
 const tex = new T.CanvasTexture(atlas);
 tex.colorSpace = T.SRGBColorSpace;
 tex.anisotropy = 2;
@@ -169,6 +192,7 @@ const signs = [
 ];
 let customPoster = null;
 function drawAtlas() {
+  if (lite) return;
   let c = atlas.getContext('2d');
   c.fillStyle = 'white';
   c.fillRect(0, 0, atlas.width, atlas.height);

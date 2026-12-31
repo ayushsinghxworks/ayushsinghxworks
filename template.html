@@ -52,6 +52,22 @@ h2,h3,p{margin:0}h2{font-size:27px;letter-spacing:-1px}h3{font-size:17px;letter-
 @media(max-height:530px){:root{--gap:10px}#mini{width:84px;height:84px}.bl{left:auto;right:var(--gap);top:64px}#nav{left:50%;right:auto;top:12px;transform:translateX(-50%)}#joy{width:98px;height:98px;bottom:19px;left:19px}#panel.citymap{height:100%}#toast{top:46%}.br{gap:5px;bottom:14px}#speed{position:absolute;bottom:0;right:130px}#enter,#action,#fast{height:38px}}
 .guessing .bl,.guessing #joy,.guessing #camera,.guessing #tune{display:none!important}#nav{display:flex;align-items:center}#nav span{white-space:nowrap}#panel .zoom button{background:#fffaf1}#panel .list{overflow-wrap:anywhere}
 @drivercss@
+#loading button{padding:14px 20px;border-radius:16px;background:#ffd078;color:#193932;font:bold 16px DM,sans-serif;cursor:pointer}
+#loading p{max-width:260px}
+.lite #city small{font-size:0}
+.lite #city small:after{content:'MAU · LITE';font-size:10px}
+
+@media(max-width:399px){
+  #city b{max-width:calc(100vw - 260px)}
+  #city small{letter-spacing:.55px}
+}
+@media(max-width:357px){
+  :root{--gap:9px}
+  #city{padding:7px}
+  #city b{max-width:calc(100vw - 210px)}
+  #logo{display:none}
+}
+@media(max-height:530px){.lite #toast{top:25%}}
 </style></head>
 <body>
 <canvas id="game"></canvas>
@@ -86,7 +102,25 @@ h2,h3,p{margin:0}h2{font-size:27px;letter-spacing:-1px}h3{font-size:17px;letter-
 <div id="credit">© OpenStreetMap contributors · Microsoft · ESA WorldCover</div>
 </div>
 <div id="veil" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
-<div id="loading"><b>मऊ</b><p>Opening Mau…</p></div>
+<div id="loading"><b>मऊ</b><p id="loadMsg">Opening Mau…</p>
+<button id="quick" onclick="switchGraphics('lite')">Play in Lite mode</button>
+<noscript>Open this link in Chrome or Safari with JavaScript enabled.</noscript></div>
+<script>
+var requestLite = location.hash === '#lite' || (location.hash !== '#3d' && @liteFirst@);
+function switchGraphics(mode) {
+  location.hash = mode;
+  location.reload();
+}
+function bootError() {
+  if (document.getElementById('loading').hidden) return;
+  document.getElementById('loadMsg').textContent = 'Couldn’t load the city. Check your connection and try again.';
+}
+if (requestLite) {
+  document.getElementById('loadMsg').textContent = 'Opening Mau Lite…';
+  document.getElementById('quick').textContent = 'Retry Lite mode';
+}
+window.addEventListener('error', bootError);
+</script>
 <input type="file" id="files" accept="audio/*" multiple hidden><input type="file" id="photo" accept="image/*" hidden>
 <script>@three@</script>
 <script>

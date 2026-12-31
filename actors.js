@@ -413,11 +413,16 @@ function me() {
   return driving ? park : foot;
 }
 function dress() {
+  if (lite) return;
   if (player) drop(player);
   player = human(palette[cfg.shirt], true);
   scene.add(player);
 }
 function garage() {
+  if (lite) {
+    velocity = 0;
+    return;
+  }
   if (car) drop(car);
   car = vehicle(cfg.model, palette[cfg.paint]);
   scene.add(car);
@@ -435,6 +440,7 @@ function parkedHit(x, z, r) {
   });
 }
 function populate() {
+  if (lite) return;
   for (let o of [...actors, ...traffic]) drop(o.g);
   actors = [];
   traffic = [];
